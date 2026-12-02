@@ -1,0 +1,30 @@
+require('dotenv').config({ quiet: true });
+
+const express = require('express');
+const cors = require('cors');
+const connectDB = require('./config/db');
+
+const app = express();
+
+// Разрешаем запросы с фронтенда (React работает на другом порту)
+app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
+
+// Чтобы читать JSON из тела запроса (req.body)
+app.use(express.json());
+
+// Проверочный маршрут: жив ли сервер
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok' });
+});
+
+const PORT = process.env.PORT || 5000;
+
+// Сначала подключаемся к базе, потом запускаем сервер
+const startServer = async () => {
+  await connectDB();
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+};
+
+startServer();
