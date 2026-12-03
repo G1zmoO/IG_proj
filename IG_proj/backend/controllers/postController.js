@@ -57,6 +57,25 @@ const getAllPosts = async (req, res) => {
   }
 };
 
+// GET /api/posts/explore?limit=30 — случайные посты для раздела Explore
+const getExplorePosts = async (req, res) => {
+  try {
+    const limit = Math.min(Math.max(parseInt(req.query.limit) || 30, 1), 50);
+
+    // $sample — стадия агрегации MongoDB: выбирает limit случайных документов
+    const sampled = await Post.aggregate([{ $sample: { size: limit } }]);
+
+    // aggregate возвращает обычные объекты, а не документы Mongoose.
+    // hydrate превращает их в документы, чтобы работали populate и toJSON
+    const posts = sampled.map((doc) => Post.hydrate(doc));
+    await Post.populate(posts, { path: 'author', select: AUTHOR_FIELDS });
+
+    res.json(await addIsLiked(posts, req.user._id));
+  } catch (error) {
+    handleError(res, error, 'Get explore posts');
+  }
+};
+
 // GET /api/posts/user/:userId — все посты одного пользователя (сетка в профиле)
 const getUserPosts = async (req, res) => {
   try {
@@ -162,4 +181,12 @@ const deletePost = async (req, res) => {
   }
 };
 
-module.exports = { getAllPosts, getUserPosts, getPostById, createPost, updatePost, deletePost };
+module.exports = {
+  getAllPosts,
+  getExplorePosts,
+  getUserPosts,
+  getPostById,
+  createPost,
+  updatePost,
+  deletePost,
+};

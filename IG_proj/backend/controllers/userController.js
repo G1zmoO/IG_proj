@@ -6,6 +6,33 @@ const getMe = async (req, res) => {
   res.json(req.user);
 };
 
+// Экранируем спецсимволы, чтобы ввод пользователя искался как обычный текст.
+// Без этого запрос "a.b" нашёл бы и "axb", а "(" сломал бы регулярное выражение
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// GET /api/users/search?q=текст — поиск пользователей по username или полному имени
+const searchUsers = async (req, res) => {
+  try {
+    const query = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    if (!query) {
+      return res.json([]); // пустая строка поиска — пустой результат
+    }
+
+    // 'i' — без учёта регистра; ищем совпадение в любом месте строки
+    const regex = new RegExp(escapeRegex(query), 'i');
+
+    const users = await User.find({ $or: [{ username: regex }, { fullName: regex }] })
+      .select('username fullName avatar')
+      .sort({ username: 1 })
+      .limit(20);
+
+    res.json(users);
+  } catch (error) {
+    console.error('Search users error:', error);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
 // GET /api/users/:id — профиль любого пользователя по id
 // (формат id уже проверил middleware validateObjectId)
 const getUserProfile = async (req, res) => {
@@ -69,4 +96,4 @@ const updateProfile = async (req, res) => {
   }
 };
 
-module.exports = { getMe, getUserProfile, updateProfile };
+module.exports = { getMe, searchUsers, getUserProfile, updateProfile };
