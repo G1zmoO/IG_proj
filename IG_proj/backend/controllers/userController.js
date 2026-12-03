@@ -1,4 +1,3 @@
-const mongoose = require('mongoose');
 const User = require('../models/userModel');
 const { fileToBase64 } = require('../middlewares/uploadMiddleware');
 
@@ -8,17 +7,11 @@ const getMe = async (req, res) => {
 };
 
 // GET /api/users/:id — профиль любого пользователя по id
+// (формат id уже проверил middleware validateObjectId)
 const getUserProfile = async (req, res) => {
   try {
-    const { id } = req.params;
-
-    // Неправильный формат id — сразу 400, иначе Mongoose бросит CastError
-    if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({ message: 'Invalid user id' });
-    }
-
     // .select('-password') — не отдаём пароль на клиент
-    const user = await User.findById(id).select('-password');
+    const user = await User.findById(req.params.id).select('-password');
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
