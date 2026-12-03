@@ -1,9 +1,35 @@
 const User = require('../models/userModel');
+const Post = require('../models/postModel');
+const Follow = require('../models/followModel');
 const { fileToBase64 } = require('../middlewares/uploadMiddleware');
+
+// Добавляет к профилю счётчики, которые показываются в шапке профиля:
+// "129 posts  9 993 followers  59 following", и признак "подписан ли я на него"
+const withProfileStats = async (user, currentUserId) => {
+  const [postsCount, followersCount, followingCount, isFollowing] = await Promise.all([
+    Post.countDocuments({ author: user._id }),
+    Follow.countDocuments({ following: user._id }),
+    Follow.countDocuments({ follower: user._id }),
+    Follow.exists({ follower: currentUserId, following: user._id }),
+  ]);
+
+  return {
+    ...user.toJSON(),
+    postsCount,
+    followersCount,
+    followingCount,
+    isFollowing: Boolean(isFollowing),
+  };
+};
 
 // GET /api/users/me — свой профиль (пользователя уже нашёл middleware protect)
 const getMe = async (req, res) => {
-  res.json(req.user);
+  try {
+    res.json(await withProfileStats(req.user, req.user._id));
+  } catch (error) {
+    console.error('Get me error:', error);
+    res.status(500).json({ message: 'Server error' });
+  }
 };
 
 // Экранируем спецсимволы, чтобы ввод пользователя искался как обычный текст.
@@ -43,7 +69,7 @@ const getUserProfile = async (req, res) => {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    res.json(user);
+    res.json(await withProfileStats(user, req.user._id));
   } catch (error) {
     console.error('Get profile error:', error);
     res.status(500).json({ message: 'Server error' });
