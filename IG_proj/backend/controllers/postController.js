@@ -1,9 +1,24 @@
 const Post = require('../models/postModel');
 const User = require('../models/userModel');
+const Like = require('../models/likeModel');
+const Comment = require('../models/commentModel');
 const { fileToBase64 } = require('../middlewares/uploadMiddleware');
 
 // Какие поля автора показывать в постах (без email и пароля)
 const AUTHOR_FIELDS = 'username fullName avatar';
+
+// Добавляет к каждому посту поле isLiked: лайкнул ли его текущий пользователь.
+// Одним запросом к базе для всех постов сразу, а не по запросу на каждый пост
+const addIsLiked = async (posts, userId) => {
+  const postIds = posts.map((post) => post._id);
+  const likedPostIds = await Like.find({ user: userId, post: { $in: postIds } }).distinct('post');
+  const likedSet = new Set(likedPostIds.map((id) => id.toString()));
+
+  return posts.map((post) => ({
+    ...post.toJSON(),
+    isLiked: likedSet.has(post._id.toString()),
+  }));
+};
 
 // Ответ на ошибку валидации схемы или непредвиденную ошибку
 const handleError = (res, error, context) => {
@@ -31,7 +46,12 @@ const getAllPosts = async (req, res) => {
       Post.countDocuments(),
     ]);
 
-    res.json({ posts, page, totalPages: Math.ceil(total / limit), total });
+    res.json({
+      posts: await addIsLiked(posts, req.user._id),
+      page,
+      totalPages: Math.ceil(total / limit),
+      total,
+    });
   } catch (error) {
     handleError(res, error, 'Get all posts');
   }
@@ -49,7 +69,7 @@ const getUserPosts = async (req, res) => {
       .sort({ createdAt: -1 })
       .populate('author', AUTHOR_FIELDS);
 
-    res.json(posts);
+    res.json(await addIsLiked(posts, req.user._id));
   } catch (error) {
     handleError(res, error, 'Get user posts');
   }
@@ -62,7 +82,8 @@ const getPostById = async (req, res) => {
     if (!post) {
       return res.status(404).json({ message: 'Post not found' });
     }
-    res.json(post);
+    const [postWithLike] = await addIsLiked([post], req.user._id);
+    res.json(postWithLike);
   } catch (error) {
     handleError(res, error, 'Get post');
   }
@@ -129,7 +150,12 @@ const deletePost = async (req, res) => {
       return res.status(403).json({ message: 'You can delete only your own posts' });
     }
 
-    await post.deleteOne();
+    // Вместе с постом удаляем его лайки и комментарии, чтобы в базе не осталось "сирот"
+    await Promise.all([
+      post.deleteOne(),
+      Like.deleteMany({ post: post._id }),
+      Comment.deleteMany({ post: post._id }),
+    ]);
     res.json({ message: 'Post deleted', id: post._id });
   } catch (error) {
     handleError(res, error, 'Delete post');
