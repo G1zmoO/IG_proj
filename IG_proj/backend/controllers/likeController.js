@@ -1,5 +1,6 @@
 const Like = require('../models/likeModel');
 const Post = require('../models/postModel');
+const { createNotification, removeNotifications } = require('./notificationController');
 
 // POST /api/likes/post/:postId — поставить или снять лайк (toggle)
 const toggleLike = async (req, res) => {
@@ -7,8 +8,9 @@ const toggleLike = async (req, res) => {
     const { postId } = req.params;
     const userId = req.user._id;
 
-    const postExists = await Post.exists({ _id: postId });
-    if (!postExists) {
+    // Автор поста нужен, чтобы отправить ему уведомление
+    const post = await Post.findById(postId).select('author');
+    if (!post) {
       return res.status(404).json({ message: 'Post not found' });
     }
 
@@ -19,11 +21,14 @@ const toggleLike = async (req, res) => {
     if (removed) {
       liked = false;
       await Post.updateOne({ _id: postId }, { $inc: { likesCount: -1 } });
+      // Лайк снят — уведомление о нём больше не актуально
+      await removeNotifications({ type: 'like', sender: userId, post: postId });
     } else {
       // 2. Лайка не было — ставим
       try {
         await Like.create({ user: userId, post: postId });
         await Post.updateOne({ _id: postId }, { $inc: { likesCount: 1 } });
+        await createNotification({ recipient: post.author, sender: userId, type: 'like', post: postId });
       } catch (error) {
         // 11000 — лайк уже создан параллельным запросом (двойной клик). Счётчик не трогаем
         if (error.code !== 11000) throw error;
@@ -31,8 +36,8 @@ const toggleLike = async (req, res) => {
       liked = true;
     }
 
-    const post = await Post.findById(postId).select('likesCount');
-    res.json({ liked, likesCount: post.likesCount });
+    const updated = await Post.findById(postId).select('likesCount');
+    res.json({ liked, likesCount: updated ? updated.likesCount : 0 });
   } catch (error) {
     console.error('Toggle like error:', error);
     res.status(500).json({ message: 'Server error' });

@@ -1,5 +1,6 @@
 const Follow = require('../models/followModel');
 const User = require('../models/userModel');
+const { createNotification, removeNotifications } = require('./notificationController');
 
 const USER_FIELDS = 'username fullName avatar';
 
@@ -30,6 +31,8 @@ const followUser = async (req, res) => {
       throw error;
     }
 
+    await createNotification({ recipient: userId, sender: req.user._id, type: 'follow' });
+
     res.status(201).json({ following: true, followersCount: await countFollowers(userId) });
   } catch (error) {
     console.error('Follow error:', error);
@@ -46,6 +49,9 @@ const unfollowUser = async (req, res) => {
     if (deletedCount === 0) {
       return res.status(404).json({ message: 'You do not follow this user' });
     }
+
+    // Отписались — уведомление "started following you" больше не актуально
+    await removeNotifications({ type: 'follow', sender: req.user._id, recipient: userId });
 
     res.json({ following: false, followersCount: await countFollowers(userId) });
   } catch (error) {

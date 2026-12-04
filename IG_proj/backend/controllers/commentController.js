@@ -1,5 +1,6 @@
 const Comment = require('../models/commentModel');
 const Post = require('../models/postModel');
+const { createNotification, removeNotifications } = require('./notificationController');
 
 const AUTHOR_FIELDS = 'username fullName avatar';
 
@@ -34,13 +35,21 @@ const addComment = async (req, res) => {
       return res.status(400).json({ message: 'Comment text is required' });
     }
 
-    const postExists = await Post.exists({ _id: postId });
-    if (!postExists) {
+    // Автор поста нужен, чтобы отправить ему уведомление
+    const post = await Post.findById(postId).select('author');
+    if (!post) {
       return res.status(404).json({ message: 'Post not found' });
     }
 
     const comment = await Comment.create({ post: postId, author: req.user._id, text });
     await Post.updateOne({ _id: postId }, { $inc: { commentsCount: 1 } });
+    await createNotification({
+      recipient: post.author,
+      sender: req.user._id,
+      type: 'comment',
+      post: postId,
+      comment: comment._id,
+    });
 
     await comment.populate('author', AUTHOR_FIELDS);
     res.status(201).json(comment);
@@ -77,6 +86,7 @@ const deleteComment = async (req, res) => {
     const { deletedCount } = await Comment.deleteOne({ _id: comment._id });
     if (deletedCount === 1) {
       await Post.updateOne({ _id: comment.post }, { $inc: { commentsCount: -1 } });
+      await removeNotifications({ comment: comment._id });
     }
 
     res.json({ message: 'Comment deleted', id: comment._id });

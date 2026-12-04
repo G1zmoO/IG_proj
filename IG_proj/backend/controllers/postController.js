@@ -2,6 +2,7 @@ const Post = require('../models/postModel');
 const User = require('../models/userModel');
 const Like = require('../models/likeModel');
 const Comment = require('../models/commentModel');
+const { removeNotifications } = require('./notificationController');
 const { fileToBase64 } = require('../middlewares/uploadMiddleware');
 
 // Какие поля автора показывать в постах (без email и пароля)
@@ -169,11 +170,13 @@ const deletePost = async (req, res) => {
       return res.status(403).json({ message: 'You can delete only your own posts' });
     }
 
-    // Вместе с постом удаляем его лайки и комментарии, чтобы в базе не осталось "сирот"
+    // Вместе с постом удаляем его лайки, комментарии и уведомления о нём,
+    // чтобы в базе не осталось "сирот"
     await Promise.all([
       post.deleteOne(),
       Like.deleteMany({ post: post._id }),
       Comment.deleteMany({ post: post._id }),
+      removeNotifications({ post: post._id }),
     ]);
     res.json({ message: 'Post deleted', id: post._id });
   } catch (error) {
