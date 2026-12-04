@@ -8,6 +8,11 @@ const notFound = (req, res) => {
 // У обработчика ошибок в Express ровно 4 параметра — по ним Express его и узнаёт.
 // eslint-disable-next-line no-unused-vars
 const errorHandler = (err, req, res, next) => {
+  // Наша "ожидаемая" ошибка с готовым кодом (createError ниже): 400, 403, 404...
+  if (err.statusCode) {
+    return res.status(err.statusCode).json({ message: err.message });
+  }
+
   // Битый JSON в теле запроса
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ message: 'Invalid JSON in request body' });
@@ -41,4 +46,13 @@ const errorHandler = (err, req, res, next) => {
   res.status(500).json({ message: 'Server error' });
 };
 
-module.exports = { notFound, errorHandler };
+// Создаёт ошибку с HTTP-кодом. Нужна там, где код работает и для REST, и для сокетов
+// (функция не знает про res): бросаем createError(404, 'User not found'),
+// а REST-обработчик или сокет сам решает, как её отдать клиенту
+const createError = (statusCode, message) => {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  return error;
+};
+
+module.exports = { notFound, errorHandler, createError };

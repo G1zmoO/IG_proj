@@ -83,9 +83,35 @@ Images (avatar, post image) are sent as `multipart/form-data` (max 5 MB, JPG/PNG
 | GET | `/notifications` | My notifications and unread count |
 | PATCH | `/notifications/read-all` | Mark all as read |
 | PATCH | `/notifications/:id/read` | Mark one as read |
+| GET | `/messages/conversations` | My chats: other user, last message, unread count |
+| GET | `/messages/:userId?limit=&before=` | Chat history with a user (older pages via `before`) |
+| POST | `/messages/:userId` | Send a message over REST: `{ text }` (also delivered via socket) |
+| PATCH | `/messages/:userId/read` | Mark all messages from this user as read |
 
 Errors always come as JSON `{ "message": "..." }` with a status code:
 `400` invalid data, `401` not logged in, `403` no rights, `404` not found, `409` duplicate, `413` body too large, `500` server error.
+
+### Real-time (Socket.io)
+
+Socket.io runs on the same port as the API. Connect with the JWT token:
+
+```js
+import { io } from 'socket.io-client';
+const socket = io('http://localhost:5000', { auth: { token } });
+```
+
+Each user automatically joins a private room named after their id.
+
+| Direction | Event | Data |
+|---|---|---|
+| client → server | `sendMessage` | `{ to: userId, text }`, optional callback gets `{ ok, message }` or `{ ok: false, error }` |
+| client → server | `typing` | `{ to: userId }` |
+| server → client | `receiveMessage` | saved message (sent to both sender and recipient) |
+| server → client | `typing` | `{ from: userId }` |
+| server → client | `messagesRead` | `{ by: userId }`: the other user has read your messages |
+| server → client | `newNotification` | new like / comment / follow notification |
+| server → client | `onlineUsers` | ids of users online (sent once on connect) |
+| server → client | `userOnline` / `userOffline` | id of the user who came online / went offline |
 
 ### Postman
 

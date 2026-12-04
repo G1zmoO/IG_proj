@@ -1,4 +1,5 @@
 const Notification = require('../models/notificationModel');
+const { emitToUser } = require('../config/socket');
 
 // ---------- Вспомогательные функции для других контроллеров ----------
 
@@ -10,7 +11,15 @@ const createNotification = async ({ recipient, sender, type, post, comment }) =>
     // О своих действиях со своим контентом уведомлять не нужно
     if (recipient.toString() === sender.toString()) return;
 
-    await Notification.create({ recipient, sender, type, post, comment });
+    const notification = await Notification.create({ recipient, sender, type, post, comment });
+
+    // Сразу отправляем получателю через сокет — уведомление появится без обновления страницы.
+    // Поля те же, что отдаёт GET /api/notifications
+    await notification.populate([
+      { path: 'sender', select: 'username avatar' },
+      { path: 'post', select: 'image' },
+    ]);
+    emitToUser(recipient, 'newNotification', notification);
   } catch (error) {
     console.error('Create notification error:', error);
   }
