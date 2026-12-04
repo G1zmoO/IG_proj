@@ -28,7 +28,7 @@ const removeNotifications = async (filter) => {
 // ---------- Обработчики маршрутов ----------
 
 // GET /api/notifications — мои уведомления, новые сверху
-const getNotifications = async (req, res) => {
+const getNotifications = async (req, res, next) => {
   try {
     const [notifications, unreadCount] = await Promise.all([
       Notification.find({ recipient: req.user._id })
@@ -41,13 +41,12 @@ const getNotifications = async (req, res) => {
 
     res.json({ notifications, unreadCount });
   } catch (error) {
-    console.error('Get notifications error:', error);
-    res.status(500).json({ message: 'Server error' });
+    next(error);
   }
 };
 
 // PATCH /api/notifications/read-all — отметить все как прочитанные
-const markAllAsRead = async (req, res) => {
+const markAllAsRead = async (req, res, next) => {
   try {
     const { modifiedCount } = await Notification.updateMany(
       { recipient: req.user._id, read: false },
@@ -55,13 +54,12 @@ const markAllAsRead = async (req, res) => {
     );
     res.json({ message: 'All notifications marked as read', updated: modifiedCount });
   } catch (error) {
-    console.error('Mark all as read error:', error);
-    res.status(500).json({ message: 'Server error' });
+    next(error);
   }
 };
 
 // PATCH /api/notifications/:id/read — отметить одно как прочитанное
-const markAsRead = async (req, res) => {
+const markAsRead = async (req, res, next) => {
   try {
     // recipient в условии: нельзя отметить чужое уведомление
     const notification = await Notification.findOneAndUpdate(
@@ -76,8 +74,7 @@ const markAsRead = async (req, res) => {
 
     res.json(notification);
   } catch (error) {
-    console.error('Mark as read error:', error);
-    res.status(500).json({ message: 'Server error' });
+    next(error);
   }
 };
 

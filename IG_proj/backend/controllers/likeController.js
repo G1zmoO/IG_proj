@@ -3,7 +3,7 @@ const Post = require('../models/postModel');
 const { createNotification, removeNotifications } = require('./notificationController');
 
 // POST /api/likes/post/:postId — поставить или снять лайк (toggle)
-const toggleLike = async (req, res) => {
+const toggleLike = async (req, res, next) => {
   try {
     const { postId } = req.params;
     const userId = req.user._id;
@@ -39,13 +39,12 @@ const toggleLike = async (req, res) => {
     const updated = await Post.findById(postId).select('likesCount');
     res.json({ liked, likesCount: updated ? updated.likesCount : 0 });
   } catch (error) {
-    console.error('Toggle like error:', error);
-    res.status(500).json({ message: 'Server error' });
+    next(error);
   }
 };
 
 // GET /api/likes/post/:postId — кто лайкнул пост
-const getPostLikes = async (req, res) => {
+const getPostLikes = async (req, res, next) => {
   try {
     const { postId } = req.params;
 
@@ -61,8 +60,7 @@ const getPostLikes = async (req, res) => {
     // Клиенту нужен список пользователей, а не записи лайков
     res.json(likes.map((like) => like.user));
   } catch (error) {
-    console.error('Get likes error:', error);
-    res.status(500).json({ message: 'Server error' });
+    next(error);
   }
 };
 

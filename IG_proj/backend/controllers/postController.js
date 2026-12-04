@@ -21,18 +21,8 @@ const addIsLiked = async (posts, userId) => {
   }));
 };
 
-// Ответ на ошибку валидации схемы или непредвиденную ошибку
-const handleError = (res, error, context) => {
-  if (error.name === 'ValidationError') {
-    const firstError = Object.values(error.errors)[0];
-    return res.status(400).json({ message: firstError.message });
-  }
-  console.error(`${context} error:`, error);
-  res.status(500).json({ message: 'Server error' });
-};
-
 // GET /api/posts?page=1&limit=10 — все посты для ленты, новые сверху
-const getAllPosts = async (req, res) => {
+const getAllPosts = async (req, res, next) => {
   try {
     // Пагинация: картинки в Base64 тяжёлые, поэтому отдаём ленту частями
     const page = Math.max(parseInt(req.query.page) || 1, 1);
@@ -54,12 +44,12 @@ const getAllPosts = async (req, res) => {
       total,
     });
   } catch (error) {
-    handleError(res, error, 'Get all posts');
+    next(error);
   }
 };
 
 // GET /api/posts/explore?limit=30 — случайные посты для раздела Explore
-const getExplorePosts = async (req, res) => {
+const getExplorePosts = async (req, res, next) => {
   try {
     const limit = Math.min(Math.max(parseInt(req.query.limit) || 30, 1), 50);
 
@@ -73,12 +63,12 @@ const getExplorePosts = async (req, res) => {
 
     res.json(await addIsLiked(posts, req.user._id));
   } catch (error) {
-    handleError(res, error, 'Get explore posts');
+    next(error);
   }
 };
 
 // GET /api/posts/user/:userId — все посты одного пользователя (сетка в профиле)
-const getUserPosts = async (req, res) => {
+const getUserPosts = async (req, res, next) => {
   try {
     const userExists = await User.exists({ _id: req.params.userId });
     if (!userExists) {
@@ -91,12 +81,12 @@ const getUserPosts = async (req, res) => {
 
     res.json(await addIsLiked(posts, req.user._id));
   } catch (error) {
-    handleError(res, error, 'Get user posts');
+    next(error);
   }
 };
 
 // GET /api/posts/:id — один пост
-const getPostById = async (req, res) => {
+const getPostById = async (req, res, next) => {
   try {
     const post = await Post.findById(req.params.id).populate('author', AUTHOR_FIELDS);
     if (!post) {
@@ -105,12 +95,12 @@ const getPostById = async (req, res) => {
     const [postWithLike] = await addIsLiked([post], req.user._id);
     res.json(postWithLike);
   } catch (error) {
-    handleError(res, error, 'Get post');
+    next(error);
   }
 };
 
 // POST /api/posts — создать пост (multipart/form-data: файл "image" + "caption")
-const createPost = async (req, res) => {
+const createPost = async (req, res, next) => {
   try {
     if (!req.file) {
       return res.status(400).json({ message: 'Image is required' });
@@ -125,12 +115,12 @@ const createPost = async (req, res) => {
     await post.populate('author', AUTHOR_FIELDS);
     res.status(201).json(post);
   } catch (error) {
-    handleError(res, error, 'Create post');
+    next(error);
   }
 };
 
 // PUT /api/posts/:id — изменить подпись и/или картинку (только автор)
-const updatePost = async (req, res) => {
+const updatePost = async (req, res, next) => {
   try {
     const post = await Post.findById(req.params.id);
     if (!post) {
@@ -154,12 +144,12 @@ const updatePost = async (req, res) => {
     await post.populate('author', AUTHOR_FIELDS);
     res.json(post);
   } catch (error) {
-    handleError(res, error, 'Update post');
+    next(error);
   }
 };
 
 // DELETE /api/posts/:id — удалить пост (только автор)
-const deletePost = async (req, res) => {
+const deletePost = async (req, res, next) => {
   try {
     const post = await Post.findById(req.params.id);
     if (!post) {
@@ -180,7 +170,7 @@ const deletePost = async (req, res) => {
     ]);
     res.json({ message: 'Post deleted', id: post._id });
   } catch (error) {
-    handleError(res, error, 'Delete post');
+    next(error);
   }
 };
 

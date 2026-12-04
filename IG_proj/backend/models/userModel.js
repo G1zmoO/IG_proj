@@ -44,6 +44,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: '',
       trim: true,
+      maxlength: [100, 'Website must be at most 100 characters'],
     },
     avatar: {
       type: String, // картинка в формате Base64

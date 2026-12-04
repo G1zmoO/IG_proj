@@ -3,6 +3,7 @@ const { getMe, searchUsers, getUserProfile, updateProfile } = require('../contro
 const { protect } = require('../middlewares/authMiddleware');
 const { uploadImage } = require('../middlewares/uploadMiddleware');
 const validateObjectId = require('../middlewares/validateObjectId');
+const validateBody = require('../middlewares/validateBody');
 
 const router = express.Router();
 
@@ -11,7 +12,13 @@ router.use(protect);
 
 // /me и /search объявлены раньше /:id, иначе "me" и "search" воспринялись бы как id
 router.get('/me', getMe);
-router.put('/me', uploadImage('avatar'), updateProfile);
+// validateBody после uploadImage: текстовые поля формы появляются в req.body только после multer
+router.put(
+  '/me',
+  uploadImage('avatar'),
+  validateBody({ optional: ['username', 'fullName', 'bio', 'website'] }),
+  updateProfile
+);
 router.get('/search', searchUsers);
 router.get('/:id', validateObjectId('id'), getUserProfile);
 

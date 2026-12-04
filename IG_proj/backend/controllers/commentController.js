@@ -5,7 +5,7 @@ const { createNotification, removeNotifications } = require('./notificationContr
 const AUTHOR_FIELDS = 'username fullName avatar';
 
 // GET /api/comments/post/:postId — все комментарии к посту, старые сверху (как в Instagram)
-const getPostComments = async (req, res) => {
+const getPostComments = async (req, res, next) => {
   try {
     const { postId } = req.params;
 
@@ -20,20 +20,15 @@ const getPostComments = async (req, res) => {
 
     res.json(comments);
   } catch (error) {
-    console.error('Get comments error:', error);
-    res.status(500).json({ message: 'Server error' });
+    next(error);
   }
 };
 
 // POST /api/comments/post/:postId — добавить комментарий. Тело: { text }
-const addComment = async (req, res) => {
+const addComment = async (req, res, next) => {
   try {
     const { postId } = req.params;
-    const text = req.body?.text;
-
-    if (typeof text !== 'string' || !text.trim()) {
-      return res.status(400).json({ message: 'Comment text is required' });
-    }
+    const { text } = req.body; // что это непустая строка, проверил validateBody
 
     // Автор поста нужен, чтобы отправить ему уведомление
     const post = await Post.findById(postId).select('author');
@@ -54,18 +49,13 @@ const addComment = async (req, res) => {
     await comment.populate('author', AUTHOR_FIELDS);
     res.status(201).json(comment);
   } catch (error) {
-    if (error.name === 'ValidationError') {
-      const firstError = Object.values(error.errors)[0];
-      return res.status(400).json({ message: firstError.message });
-    }
-    console.error('Add comment error:', error);
-    res.status(500).json({ message: 'Server error' });
+    next(error);
   }
 };
 
 // DELETE /api/comments/:id — удалить комментарий.
 // Может автор комментария или автор поста (как в Instagram)
-const deleteComment = async (req, res) => {
+const deleteComment = async (req, res, next) => {
   try {
     const comment = await Comment.findById(req.params.id);
     if (!comment) {
@@ -91,8 +81,7 @@ const deleteComment = async (req, res) => {
 
     res.json({ message: 'Comment deleted', id: comment._id });
   } catch (error) {
-    console.error('Delete comment error:', error);
-    res.status(500).json({ message: 'Server error' });
+    next(error);
   }
 };
 

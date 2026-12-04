@@ -8,7 +8,7 @@ const USER_FIELDS = 'username fullName avatar';
 const countFollowers = (userId) => Follow.countDocuments({ following: userId });
 
 // POST /api/follows/:userId — подписаться на пользователя
-const followUser = async (req, res) => {
+const followUser = async (req, res, next) => {
   try {
     const { userId } = req.params;
 
@@ -35,13 +35,12 @@ const followUser = async (req, res) => {
 
     res.status(201).json({ following: true, followersCount: await countFollowers(userId) });
   } catch (error) {
-    console.error('Follow error:', error);
-    res.status(500).json({ message: 'Server error' });
+    next(error);
   }
 };
 
 // DELETE /api/follows/:userId — отписаться
-const unfollowUser = async (req, res) => {
+const unfollowUser = async (req, res, next) => {
   try {
     const { userId } = req.params;
 
@@ -55,13 +54,12 @@ const unfollowUser = async (req, res) => {
 
     res.json({ following: false, followersCount: await countFollowers(userId) });
   } catch (error) {
-    console.error('Unfollow error:', error);
-    res.status(500).json({ message: 'Server error' });
+    next(error);
   }
 };
 
 // GET /api/follows/:userId/followers — кто подписан на пользователя
-const getFollowers = async (req, res) => {
+const getFollowers = async (req, res, next) => {
   try {
     const { userId } = req.params;
 
@@ -77,13 +75,12 @@ const getFollowers = async (req, res) => {
 
     res.json(follows.map((follow) => follow.follower));
   } catch (error) {
-    console.error('Get followers error:', error);
-    res.status(500).json({ message: 'Server error' });
+    next(error);
   }
 };
 
 // GET /api/follows/:userId/following — на кого подписан пользователь
-const getFollowing = async (req, res) => {
+const getFollowing = async (req, res, next) => {
   try {
     const { userId } = req.params;
 
@@ -99,8 +96,7 @@ const getFollowing = async (req, res) => {
 
     res.json(follows.map((follow) => follow.following));
   } catch (error) {
-    console.error('Get following error:', error);
-    res.status(500).json({ message: 'Server error' });
+    next(error);
   }
 };
 

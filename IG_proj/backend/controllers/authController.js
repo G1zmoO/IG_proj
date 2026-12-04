@@ -9,17 +9,12 @@ const generateToken = (userId) => {
 };
 
 // POST /api/auth/register — регистрация
-const register = async (req, res) => {
+// Что все 4 поля пришли непустыми строками, уже проверил validateBody в маршруте
+const register = async (req, res, next) => {
   try {
-    // req.body может быть undefined, если запрос пришёл без JSON-тела (Express 5)
-    const { email, fullName, username, password } = req.body || {};
+    const { email, fullName, username, password } = req.body;
 
-    // 1. Все поля обязательны
-    if (!email || !fullName || !username || !password) {
-      return res.status(400).json({ message: 'All fields are required' });
-    }
-
-    // 2. Email и username должны быть свободны
+    // 1. Email и username должны быть свободны
     const existingUser = await User.findOne({
       $or: [{ email: email.toLowerCase() }, { username: username.toLowerCase() }],
     });
@@ -31,34 +26,21 @@ const register = async (req, res) => {
       return res.status(409).json({ message });
     }
 
-    // 3. Создаём пользователя (пароль захэшируется в модели, в pre('save'))
+    // 2. Создаём пользователя (пароль захэшируется в модели, в pre('save')).
+    //    Неверный формат email, короткий пароль и т.п. — ValidationError, его ответит errorHandler
     const user = await User.create({ email, fullName, username, password });
 
-    // 4. Сразу выдаём токен, чтобы после регистрации пользователь был залогинен
+    // 3. Сразу выдаём токен, чтобы после регистрации пользователь был залогинен
     res.status(201).json({ token: generateToken(user._id), user });
   } catch (error) {
-    // Ошибки валидации из схемы (неверный email, короткий пароль и т.п.)
-    if (error.name === 'ValidationError') {
-      const firstError = Object.values(error.errors)[0];
-      return res.status(400).json({ message: firstError.message });
-    }
-    // Дубликат уникального поля (если два запроса пришли одновременно)
-    if (error.code === 11000) {
-      return res.status(409).json({ message: 'User with this email or username already exists.' });
-    }
-    console.error('Register error:', error);
-    res.status(500).json({ message: 'Server error' });
+    next(error); // в единый обработчик ошибок
   }
 };
 
 // POST /api/auth/login — вход по email или username
-const login = async (req, res) => {
+const login = async (req, res, next) => {
   try {
-    const { login, password } = req.body || {}; // login — это email или username
-
-    if (!login || !password) {
-      return res.status(400).json({ message: 'Login and password are required' });
-    }
+    const { login, password } = req.body; // login — это email или username
 
     const value = login.trim().toLowerCase();
     const user = await User.findOne({ $or: [{ email: value }, { username: value }] });
@@ -71,8 +53,7 @@ const login = async (req, res) => {
 
     res.json({ token: generateToken(user._id), user });
   } catch (error) {
-    console.error('Login error:', error);
-    res.status(500).json({ message: 'Server error' });
+    next(error);
   }
 };
 

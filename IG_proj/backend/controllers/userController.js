@@ -23,12 +23,11 @@ const withProfileStats = async (user, currentUserId) => {
 };
 
 // GET /api/users/me — свой профиль (пользователя уже нашёл middleware protect)
-const getMe = async (req, res) => {
+const getMe = async (req, res, next) => {
   try {
     res.json(await withProfileStats(req.user, req.user._id));
   } catch (error) {
-    console.error('Get me error:', error);
-    res.status(500).json({ message: 'Server error' });
+    next(error);
   }
 };
 
@@ -37,7 +36,7 @@ const getMe = async (req, res) => {
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // GET /api/users/search?q=текст — поиск пользователей по username или полному имени
-const searchUsers = async (req, res) => {
+const searchUsers = async (req, res, next) => {
   try {
     const query = typeof req.query.q === 'string' ? req.query.q.trim() : '';
     if (!query) {
@@ -54,14 +53,13 @@ const searchUsers = async (req, res) => {
 
     res.json(users);
   } catch (error) {
-    console.error('Search users error:', error);
-    res.status(500).json({ message: 'Server error' });
+    next(error);
   }
 };
 
 // GET /api/users/:id — профиль любого пользователя по id
 // (формат id уже проверил middleware validateObjectId)
-const getUserProfile = async (req, res) => {
+const getUserProfile = async (req, res, next) => {
   try {
     // .select('-password') — не отдаём пароль на клиент
     const user = await User.findById(req.params.id).select('-password');
@@ -71,14 +69,14 @@ const getUserProfile = async (req, res) => {
 
     res.json(await withProfileStats(user, req.user._id));
   } catch (error) {
-    console.error('Get profile error:', error);
-    res.status(500).json({ message: 'Server error' });
+    next(error);
   }
 };
 
 // PUT /api/users/me — редактирование своего профиля
-// Принимает multipart/form-data: текстовые поля + необязательный файл "avatar"
-const updateProfile = async (req, res) => {
+// Принимает multipart/form-data: текстовые поля + необязательный файл "avatar".
+// Что пришедшие поля — строки, уже проверил validateBody в маршруте
+const updateProfile = async (req, res, next) => {
   try {
     const { username, fullName, bio, website } = req.body || {};
     const updates = {};
@@ -113,12 +111,7 @@ const updateProfile = async (req, res) => {
 
     res.json(user);
   } catch (error) {
-    if (error.name === 'ValidationError') {
-      const firstError = Object.values(error.errors)[0];
-      return res.status(400).json({ message: firstError.message });
-    }
-    console.error('Update profile error:', error);
-    res.status(500).json({ message: 'Server error' });
+    next(error);
   }
 };
 
