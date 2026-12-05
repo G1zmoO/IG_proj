@@ -4,8 +4,8 @@ A mini Instagram clone: users sign up, publish photo posts, like and comment, fo
 
 ## Stack
 
-- **Backend:** Node.js, Express, MongoDB + Mongoose
-- **Frontend:** React (coming later)
+- **Backend:** Node.js, Express, MongoDB + Mongoose, JWT, bcrypt, multer, Socket.io
+- **Frontend:** React (Vite), React Router, axios, CSS Modules
 
 ## Backend: getting started
 
@@ -47,6 +47,37 @@ backend/
 ├── models/        # Mongoose schemas
 ├── routes/        # API routes
 └── server.js      # entry point
+```
+
+## Frontend: getting started
+
+The backend must be running first.
+
+```bash
+cd frontend
+npm install
+cp .env.example .env   # API address, default http://localhost:5000/api
+npm run dev            # http://localhost:5173
+```
+
+| Variable | Meaning |
+|---|---|
+| `VITE_API_URL` | Backend API address |
+| `VITE_SOCKET_URL` | Socket.io server address (backend without `/api`) |
+
+Other scripts: `npm run build` (production build to `dist/`), `npm run lint`.
+
+## Frontend structure
+
+```
+frontend/src/
+├── api/          # axios instance: base URL, token interceptor, 401 handling
+├── assets/       # logo
+├── components/   # reusable components: Layout, Sidebar, Footer, Modal, Avatar, icons...
+├── context/      # AuthContext: current user, login / logout
+├── pages/        # one component per page
+├── App.jsx       # routes
+└── main.jsx      # entry point
 ```
 
 ## API

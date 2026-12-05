@@ -1,0 +1,6 @@
+.avatar {
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover; /* картинка любой формы заполняет круг без искажений */
+  border: 1px solid var(--color-border);
+}
