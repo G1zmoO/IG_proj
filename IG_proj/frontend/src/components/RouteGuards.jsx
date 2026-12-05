@@ -15,12 +15,14 @@ export function ProtectedRoute() {
   return <Outlet />;
 }
 
-// Страницы входа и регистрации: залогиненному там делать нечего → на главную
+// Страницы входа, регистрации и сброса пароля: залогиненному там делать нечего.
+// Как только пользователь вошёл, отправляем его туда, куда он шёл до входа, или на главную
 export function PublicOnlyRoute() {
   const { user, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) return null;
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to={location.state?.from?.pathname || '/'} replace />;
 
   return <Outlet />;
 }

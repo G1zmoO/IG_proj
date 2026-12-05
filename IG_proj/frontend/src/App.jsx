@@ -4,6 +4,7 @@ import Layout from './components/Layout/Layout';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import ResetPassword from './pages/ResetPassword';
+import NewPassword from './pages/NewPassword';
 import Home from './pages/Home';
 import Explore from './pages/Explore';
 import Messages from './pages/Messages';
@@ -20,6 +21,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/reset" element={<ResetPassword />} />
+        <Route path="/reset/:token" element={<NewPassword />} />
       </Route>
 
       {/* Всё остальное — только после входа и внутри Layout (меню слева + футер) */}

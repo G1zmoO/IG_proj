@@ -1,0 +1,59 @@
+/* Поле 268 × 36 из макета (ширину задаёт форма) */
+.field {
+  width: 100%;
+}
+
+.box {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  background: var(--color-bg-secondary);
+}
+
+.box:focus-within {
+  border-color: #a8a8a8;
+}
+
+.invalid {
+  border-color: var(--color-error);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: var(--font-12);
+}
+
+.input::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.toggle {
+  padding: 0 8px;
+  font-size: var(--font-14);
+  font-weight: 500;
+}
+
+.error {
+  margin: 4px 0 0;
+  font-size: var(--font-12);
+  color: var(--color-error);
+}
+
+/* Видно только экранным дикторам */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

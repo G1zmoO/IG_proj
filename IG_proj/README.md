@@ -91,6 +91,8 @@ Images (avatar, post image) are sent as `multipart/form-data` (max 5 MB, JPG/PNG
 |---|---|---|
 | POST | `/auth/register` | Sign up: `{ email, fullName, username, password }` |
 | POST | `/auth/login` | Log in: `{ login, password }` (login = email or username) |
+| POST | `/auth/forgot-password` | Request a password reset link: `{ login }` (see note below) |
+| POST | `/auth/reset-password/:token` | Set a new password by the link token: `{ password }`, returns `{ token, user }` |
 | GET | `/users/me` | My profile with posts/followers/following counts |
 | PUT | `/users/me` | Update profile: `username`, `fullName`, `bio`, `website`, file `avatar` |
 | GET | `/users/search?q=` | Search users by username or full name |
@@ -118,6 +120,8 @@ Images (avatar, post image) are sent as `multipart/form-data` (max 5 MB, JPG/PNG
 | GET | `/messages/:userId?limit=&before=` | Chat history with a user (older pages via `before`) |
 | POST | `/messages/:userId` | Send a message over REST: `{ text }` (also delivered via socket) |
 | PATCH | `/messages/:userId/read` | Mark all messages from this user as read |
+
+Password reset: the link `CLIENT_URL/reset/<token>` is valid for 1 hour and works once. There is no mail server in this project, so the backend prints the link to its console instead of emailing it.
 
 Errors always come as JSON `{ "message": "..." }` with a status code:
 `400` invalid data, `401` not logged in, `403` no rights, `404` not found, `409` duplicate, `413` body too large, `500` server error.

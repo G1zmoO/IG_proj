@@ -1,0 +1,22 @@
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  margin: 16px 0;
+}
+
+/* Линии слева и справа от "OR" */
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.text {
+  font-size: var(--font-12);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}

@@ -50,6 +50,10 @@ const userSchema = new mongoose.Schema(
       type: String, // картинка в формате Base64
       default: '',
     },
+    // Сброс пароля: хэш одноразового токена из ссылки и срок его действия.
+    // select: false — эти поля не достаются из базы, если их не запросить явно
+    resetPasswordToken: { type: String, select: false },
+    resetPasswordExpires: { type: Date, select: false },
   },
   { timestamps: true } // автоматически добавляет createdAt и updatedAt
 );
@@ -69,6 +73,8 @@ userSchema.methods.comparePassword = function (candidatePassword) {
 userSchema.set('toJSON', {
   transform: (doc, ret) => {
     delete ret.password;
+    delete ret.resetPasswordToken;
+    delete ret.resetPasswordExpires;
     delete ret.__v;
     return ret;
   },
