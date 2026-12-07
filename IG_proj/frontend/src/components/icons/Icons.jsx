@@ -101,3 +101,29 @@ export function EmojiIcon() {
     </svg>
   );
 }
+
+export function MoreIcon() {
+  return (
+    <svg {...base} fill="currentColor" stroke="none">
+      <circle cx="5" cy="12" r="1.8" />
+      <circle cx="12" cy="12" r="1.8" />
+      <circle cx="19" cy="12" r="1.8" />
+    </svg>
+  );
+}
+
+export function LinkIcon() {
+  return (
+    <svg {...base} width={16} height={16}>
+      <path d="M10 14a5 5 0 0 0 7.1 0l3-3A5 5 0 0 0 13 3.9l-1 1M14 10a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 20.1l1-1" />
+    </svg>
+  );
+}
+
+export function UploadIcon() {
+  return (
+    <svg {...base} width={64} height={64} strokeWidth={1.2}>
+      <path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 8.6 4.7 4.7 0 0 1 17.5 18M12 20v-8m-3.2 3L12 11.8l3.2 3.2" />
+    </svg>
+  );
+}

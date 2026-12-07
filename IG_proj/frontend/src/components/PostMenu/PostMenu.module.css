@@ -1,0 +1,30 @@
+div.window {
+  width: 400px;
+}
+
+.item,
+.danger,
+.question {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  line-height: 24px;
+  margin: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: center;
+}
+
+.item:last-child {
+  border-bottom: none;
+}
+
+.item:hover,
+.danger:hover {
+  background: var(--color-bg-secondary);
+}
+
+.danger {
+  font-weight: 700;
+  color: var(--color-error);
+}

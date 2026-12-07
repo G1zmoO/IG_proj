@@ -1,0 +1,26 @@
+.wrap {
+  position: relative;
+}
+
+.toggle {
+  display: flex;
+}
+
+.list {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% + 8px);
+  left: -8px;
+  display: grid;
+  grid-template-columns: repeat(8, 32px);
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg);
+  font-size: var(--font-20);
+}
+
+.down {
+  top: calc(100% + 8px);
+  bottom: auto;
+}

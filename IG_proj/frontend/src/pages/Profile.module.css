@@ -1,0 +1,150 @@
+/* Сетка 930 px: три плитки по 307 px с промежутком 4 px, как в макете */
+.profile {
+  max-width: 978px;
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+
+.header {
+  display: flex;
+  gap: 80px;
+  margin-bottom: 56px;
+  padding-left: 16px;
+}
+
+.avatar {
+  flex-shrink: 0;
+}
+
+.info {
+  min-width: 0;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.username {
+  margin: 0 16px 0 0;
+  font-size: var(--font-20);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.button {
+  min-width: 132px;
+  padding: 6px 16px;
+  border-radius: 8px;
+  background: #efefef;
+  font-weight: 500;
+  text-align: center;
+}
+
+.button:hover {
+  background: var(--color-border);
+}
+
+.primary {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.logout {
+  display: none;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 40px;
+  margin-bottom: 16px;
+  font-size: var(--font-16);
+}
+
+.stats b {
+  font-weight: 500;
+}
+
+.bio {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+  white-space: pre-line; /* сохраняем переносы строк */
+}
+
+.more {
+  color: var(--color-text-secondary);
+}
+
+.website {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+  color: #00376b;
+  overflow-wrap: anywhere;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.tile {
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+
+.tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tile:hover img {
+  opacity: 0.9;
+}
+
+.status {
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 767px) {
+  .profile {
+    padding: 16px 0;
+  }
+
+  .header {
+    gap: 16px;
+    margin-bottom: 24px;
+    padding: 0 16px;
+  }
+
+  /* Уменьшаем круг вместе с кольцом */
+  .avatar {
+    zoom: 0.5;
+  }
+
+  .stats {
+    gap: 4px 16px;
+    font-size: var(--font-14);
+  }
+
+  .button {
+    min-width: 96px;
+  }
+
+  .logout {
+    display: block;
+  }
+}

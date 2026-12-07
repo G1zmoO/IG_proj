@@ -23,6 +23,10 @@ export default function usePosts() {
     });
   }, []);
 
+  const removePost = useCallback((postId) => {
+    setPosts((prev) => prev.filter((p) => p._id !== postId));
+  }, []);
+
   // "Оптимистичное обновление": сердечко меняется сразу, не дожидаясь сервера.
   // Сервер ответил — ставим точные числа; ошибка — возвращаем как было
   const toggleLike = useCallback(
@@ -72,5 +76,5 @@ export default function usePosts() {
     }
   }, []);
 
-  return { posts, setPosts, updatePost, appendPosts, toggleLike, toggleFollow };
+  return { posts, setPosts, updatePost, removePost, appendPosts, toggleLike, toggleFollow };
 }

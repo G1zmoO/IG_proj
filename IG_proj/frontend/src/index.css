@@ -38,6 +38,11 @@ body {
   margin: 0;
 }
 
+/* Пока открыто модальное окно, страница под ним не прокручивается */
+body:has([data-modal]) {
+  overflow: hidden;
+}
+
 a {
   color: inherit;
   text-decoration: none;

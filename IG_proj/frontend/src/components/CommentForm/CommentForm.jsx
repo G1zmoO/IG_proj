@@ -1,21 +1,17 @@
 import { useState } from 'react';
-import { EmojiIcon } from '../icons/Icons';
+import EmojiPicker from '../EmojiPicker/EmojiPicker';
 import styles from './CommentForm.module.css';
-
-const EMOJIS = ['😀', '😂', '😍', '🥰', '😎', '😢', '😮', '🤔', '👍', '👏', '🙏', '💪', '❤️', '🔥', '🎉', '✨'];
 
 // Поле "Add comment" внизу окна поста, со смайликами.
 // onSubmit(text) возвращает true, если комментарий сохранён, — тогда поле очищается
 export default function CommentForm({ onSubmit, inputRef }) {
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
-  const [showEmojis, setShowEmojis] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!text.trim() || sending) return;
     setSending(true);
-    setShowEmojis(false);
     if (await onSubmit(text.trim())) setText('');
     setSending(false);
   };
@@ -27,18 +23,7 @@ export default function CommentForm({ onSubmit, inputRef }) {
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
-      {showEmojis && (
-        <div className={styles.emojis}>
-          {EMOJIS.map((emoji) => (
-            <button key={emoji} type="button" onClick={() => addEmoji(emoji)}>
-              {emoji}
-            </button>
-          ))}
-        </div>
-      )}
-      <button type="button" onClick={() => setShowEmojis((v) => !v)} aria-label="Emoji">
-        <EmojiIcon />
-      </button>
+      <EmojiPicker onPick={addEmoji} />
       <input
         ref={inputRef}
         className={styles.input}

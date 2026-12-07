@@ -9,7 +9,7 @@ const PAGE_SIZE = 6;
 
 // Лента (макет Main): посты в две колонки, следующие подгружаются при прокрутке
 export default function Home() {
-  const { posts, appendPosts, updatePost, toggleLike, toggleFollow } = usePosts();
+  const { posts, appendPosts, updatePost, removePost, toggleLike, toggleFollow } = usePosts();
   const [page, setPage] = useState(1);
   const [attempt, setAttempt] = useState(0); // растёт при нажатии Try again
   const [loading, setLoading] = useState(true);
@@ -127,6 +127,7 @@ export default function Home() {
           onLike={toggleLike}
           onFollow={toggleFollow}
           onUpdate={updatePost}
+          onDelete={removePost}
         />
       )}
     </div>

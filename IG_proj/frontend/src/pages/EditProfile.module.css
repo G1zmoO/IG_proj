@@ -1,0 +1,136 @@
+/* Форма 610 px, в 168 px от меню, как в макете */
+.form {
+  max-width: 802px;
+  padding: 40px 24px 40px 168px;
+}
+
+.title {
+  margin: 0 0 40px;
+  font-size: var(--font-20);
+  font-weight: 700;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 20px;
+  background: #efefef;
+}
+
+.cardText {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Описание — не больше двух строк */
+.cardText p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.photo {
+  position: relative;
+  flex-shrink: 0;
+  padding: 6px 20px;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.photo:hover {
+  background: var(--color-primary-hover);
+}
+
+.photo:focus-within {
+  outline: 2px solid var(--color-text);
+}
+
+/* Стандартное поле файла прячем, кнопкой служит label */
+.photo input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.label {
+  display: block;
+  margin: 24px 0 8px;
+  font-size: var(--font-16);
+  font-weight: 700;
+}
+
+.input,
+.about {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  font: inherit;
+}
+
+.input {
+  height: 40px;
+  padding: 0 16px;
+}
+
+.website {
+  font-weight: 500;
+  color: #00376b;
+}
+
+.about textarea {
+  display: block;
+  width: 100%;
+  padding: 8px 16px 0;
+  border: none;
+  outline: none;
+  resize: none;
+  background: none;
+  font: inherit;
+}
+
+.about:focus-within {
+  outline: 2px solid var(--color-primary);
+}
+
+.counter {
+  display: block;
+  padding: 0 16px 8px;
+  font-size: var(--font-12);
+  text-align: right;
+  color: var(--color-text-secondary);
+}
+
+.error {
+  margin: 4px 0 0;
+  font-size: var(--font-12);
+  color: var(--color-error);
+}
+
+.save {
+  max-width: 268px;
+  margin-top: 40px;
+}
+
+@media (max-width: 1264px) {
+  .form {
+    max-width: 658px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+}
+
+@media (max-width: 767px) {
+  .form {
+    padding: 16px;
+  }
+}

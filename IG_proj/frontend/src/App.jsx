@@ -10,6 +10,7 @@ import Explore from './pages/Explore';
 import Messages from './pages/Messages';
 import Profile from './pages/Profile';
 import EditProfile from './pages/EditProfile';
+import PostPage from './pages/PostPage';
 import NotFound from './pages/NotFound';
 
 // Карта всех страниц приложения
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="/messages/:userId" element={<Messages />} />
           <Route path="/profile/edit" element={<EditProfile />} />
           <Route path="/profile/:id" element={<Profile />} />
+          <Route path="/post/:id" element={<PostPage />} />
           {/* * — любой адрес, который не подошёл выше */}
           <Route path="*" element={<NotFound />} />
         </Route>
