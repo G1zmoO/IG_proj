@@ -1,0 +1,12 @@
+.dot {
+  color: var(--color-text-secondary);
+}
+
+.link {
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+.following {
+  color: var(--color-text-secondary);
+}

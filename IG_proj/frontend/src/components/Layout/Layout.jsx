@@ -16,17 +16,11 @@ export default function Layout() {
   // Запоминаем, на какой странице открыли панель: при переходе на другую страницу
   // панель закрывается сама (activePanel вычисляется, а не хранится отдельно)
   const [panel, setPanel] = useState({ name: null, path: null });
-  const [isCreateOpen, setCreateOpen] = useState(false);
 
   const activePanel = panel.path === location.pathname ? panel.name : null;
 
   // Клик по пункту-кнопке в меню или футере
   const handleAction = (action) => {
-    if (action === 'create') {
-      setPanel({ name: null, path: null });
-      setCreateOpen(true);
-      return;
-    }
     // Повторный клик по открытой панели закрывает её
     setPanel(
       activePanel === action
@@ -38,7 +32,6 @@ export default function Layout() {
   // useCallback — чтобы функция не создавалась заново на каждый рендер
   // (от неё зависит useEffect внутри SidePanel и Modal)
   const closePanel = useCallback(() => setPanel({ name: null, path: null }), []);
-  const closeCreate = useCallback(() => setCreateOpen(false), []);
 
   return (
     <div className={styles.page}>
@@ -50,15 +43,15 @@ export default function Layout() {
       </div>
       <Footer onAction={handleAction} />
 
-      {activePanel && (
+      {PANEL_TITLES[activePanel] && (
         <SidePanel title={PANEL_TITLES[activePanel]} onClose={closePanel}>
           {/* Содержимое панелей — этап 15 */}
           <p className={styles.soon}>Coming at stage 15.</p>
         </SidePanel>
       )}
 
-      {isCreateOpen && (
-        <Modal onClose={closeCreate}>
+      {activePanel === 'create' && (
+        <Modal onClose={closePanel}>
           {/* Форма создания поста — этап 14 */}
           <PagePlaceholder title="Create new post" stage={14} />
         </Modal>

@@ -84,3 +84,20 @@ export function CloseIcon() {
     </svg>
   );
 }
+
+export function CommentIcon() {
+  return (
+    <svg {...base}>
+      <path d="M20.5 17a9.5 9.5 0 1 0-3.6 3.5l4 .9z" />
+    </svg>
+  );
+}
+
+export function EmojiIcon() {
+  return (
+    <svg {...base}>
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M8 14c1 1.8 2.4 2.7 4 2.7s3-.9 4-2.7M8.5 9.2v.1M15.5 9.2v.1" />
+    </svg>
+  );
+}

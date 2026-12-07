@@ -1,0 +1,55 @@
+.card {
+  min-width: 0;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.username {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.secondary {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+}
+
+.imageButton {
+  display: block;
+  width: 100%;
+}
+
+/* Картинка 404 × 505 в макете, т.е. пропорции 4:5 */
+.image {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--color-bg-secondary);
+}
+
+.likes {
+  margin: 4px 0;
+  font-weight: 500;
+}
+
+.caption {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

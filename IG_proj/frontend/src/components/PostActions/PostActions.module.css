@@ -1,0 +1,13 @@
+.actions {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0 4px;
+}
+
+.actions button:hover {
+  opacity: 0.6;
+}
+
+.liked {
+  color: var(--color-error);
+}

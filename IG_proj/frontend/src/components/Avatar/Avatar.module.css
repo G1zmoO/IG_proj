@@ -4,3 +4,16 @@
   object-fit: cover; /* картинка любой формы заполняет круг без искажений */
   border: 1px solid var(--color-border);
 }
+
+/* Градиентное кольцо: цветной фон виден в зазоре вокруг аватарки */
+.ring {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 2px;
+  border-radius: 50%;
+  background: linear-gradient(45deg, #fd5, #ff543e 50%, #c837ab);
+}
+
+.ring .avatar {
+  border: 2px solid #fff;
+}

@@ -1,6 +1,6 @@
 .overlay {
   position: fixed;
-  inset: 0;
+  inset: 0 0 0 var(--sidebar-width); /* меню слева не затемняется, как в макете */
   z-index: 100;
   display: flex;
   align-items: center;
@@ -22,4 +22,17 @@
   overflow: auto;
   border-radius: 12px;
   background: var(--color-bg);
+}
+
+@media (max-width: 1264px) {
+  .overlay {
+    left: var(--sidebar-width-collapsed);
+  }
+}
+
+@media (max-width: 767px) {
+  .overlay {
+    left: 0;
+    bottom: var(--mobile-nav-height);
+  }
 }

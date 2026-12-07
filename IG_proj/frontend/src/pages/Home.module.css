@@ -1,0 +1,59 @@
+.feed {
+  padding: 56px 24px 40px;
+}
+
+/* Две колонки по 404 px с промежутком 40 px, как в макете */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 404px));
+  gap: 24px 40px;
+  justify-content: center;
+}
+
+.status {
+  padding: 24px;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.retry {
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+.end {
+  padding: 40px 0 24px;
+  text-align: center;
+}
+
+.check {
+  width: 80px;
+}
+
+.endTitle {
+  margin: 8px 0 0;
+  font-size: var(--font-16);
+}
+
+.endText {
+  margin: 0;
+  font-size: var(--font-12);
+  color: var(--color-text-secondary);
+}
+
+/* На широком экране лента стоит по центру всей страницы, как футер под ней */
+@media (min-width: 1400px) {
+  .feed {
+    padding-right: var(--sidebar-width);
+  }
+}
+
+@media (max-width: 767px) {
+  .feed {
+    padding: 16px;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 470px);
+  }
+}

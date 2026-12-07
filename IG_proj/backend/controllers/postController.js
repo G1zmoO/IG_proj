@@ -1,6 +1,7 @@
 const Post = require('../models/postModel');
 const User = require('../models/userModel');
 const Like = require('../models/likeModel');
+const Follow = require('../models/followModel');
 const Comment = require('../models/commentModel');
 const { removeNotifications } = require('./notificationController');
 const { fileToBase64 } = require('../middlewares/uploadMiddleware');
@@ -8,17 +9,32 @@ const { fileToBase64 } = require('../middlewares/uploadMiddleware');
 // Какие поля автора показывать в постах (без email и пароля)
 const AUTHOR_FIELDS = 'username fullName avatar';
 
-// Добавляет к каждому посту поле isLiked: лайкнул ли его текущий пользователь.
-// Одним запросом к базе для всех постов сразу, а не по запросу на каждый пост
-const addIsLiked = async (posts, userId) => {
-  const postIds = posts.map((post) => post._id);
-  const likedPostIds = await Like.find({ user: userId, post: { $in: postIds } }).distinct('post');
-  const likedSet = new Set(likedPostIds.map((id) => id.toString()));
+// Добавляет к каждому посту то, что зависит от текущего пользователя:
+//   isLiked            — лайкнул ли он этот пост
+//   author.isFollowing — подписан ли он на автора (для ссылки follow в ленте)
+// Два запроса к базе на весь список, а не по запросу на каждый пост
+const addViewerInfo = async (allPosts, userId) => {
+  // Автора могли удалить из базы вручную — такие посты не показываем
+  const posts = allPosts.filter((post) => post.author);
 
-  return posts.map((post) => ({
-    ...post.toJSON(),
-    isLiked: likedSet.has(post._id.toString()),
-  }));
+  const [likedPostIds, followedIds] = await Promise.all([
+    Like.find({ user: userId, post: { $in: posts.map((post) => post._id) } }).distinct('post'),
+    Follow.find({
+      follower: userId,
+      following: { $in: posts.map((post) => post.author._id) },
+    }).distinct('following'),
+  ]);
+  const likedSet = new Set(likedPostIds.map(String));
+  const followedSet = new Set(followedIds.map(String));
+
+  return posts.map((post) => {
+    const data = post.toJSON();
+    return {
+      ...data,
+      isLiked: likedSet.has(String(post._id)),
+      author: { ...data.author, isFollowing: followedSet.has(String(post.author._id)) },
+    };
+  });
 };
 
 // GET /api/posts?page=1&limit=10 — все посты для ленты, новые сверху
@@ -38,7 +54,7 @@ const getAllPosts = async (req, res, next) => {
     ]);
 
     res.json({
-      posts: await addIsLiked(posts, req.user._id),
+      posts: await addViewerInfo(posts, req.user._id),
       page,
       totalPages: Math.ceil(total / limit),
       total,
@@ -61,7 +77,7 @@ const getExplorePosts = async (req, res, next) => {
     const posts = sampled.map((doc) => Post.hydrate(doc));
     await Post.populate(posts, { path: 'author', select: AUTHOR_FIELDS });
 
-    res.json(await addIsLiked(posts, req.user._id));
+    res.json(await addViewerInfo(posts, req.user._id));
   } catch (error) {
     next(error);
   }
@@ -79,7 +95,7 @@ const getUserPosts = async (req, res, next) => {
       .sort({ createdAt: -1 })
       .populate('author', AUTHOR_FIELDS);
 
-    res.json(await addIsLiked(posts, req.user._id));
+    res.json(await addViewerInfo(posts, req.user._id));
   } catch (error) {
     next(error);
   }
@@ -89,10 +105,10 @@ const getUserPosts = async (req, res, next) => {
 const getPostById = async (req, res, next) => {
   try {
     const post = await Post.findById(req.params.id).populate('author', AUTHOR_FIELDS);
-    if (!post) {
+    if (!post || !post.author) {
       return res.status(404).json({ message: 'Post not found' });
     }
-    const [postWithLike] = await addIsLiked([post], req.user._id);
+    const [postWithLike] = await addViewerInfo([post], req.user._id);
     res.json(postWithLike);
   } catch (error) {
     next(error);
