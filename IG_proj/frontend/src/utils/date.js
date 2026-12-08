@@ -9,3 +9,13 @@ export const timeAgo = (date) => {
   if (days < 7) return `${days} d`;
   return `${Math.floor(days / 7)} w`;
 };
+
+// Дата и время в чате, как в макете: "Jun 26, 2024, 08:49 PM"
+export const formatDateTime = (date) =>
+  new Date(date).toLocaleString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });

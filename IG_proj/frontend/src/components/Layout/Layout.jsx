@@ -1,10 +1,11 @@
-import { Fragment, useCallback, useState } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Fragment, useCallback, useEffect, useState } from 'react';
+import { Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import Sidebar from '../Sidebar/Sidebar';
 import Footer from '../Footer/Footer';
 import SidePanel from '../SidePanel/SidePanel';
 import SearchPanel from '../SearchPanel/SearchPanel';
 import NotificationsPanel from '../NotificationsPanel/NotificationsPanel';
+import useConversations from '../../hooks/useConversations';
 import useNotifications from '../../hooks/useNotifications';
 import PostForm from '../PostForm/PostForm';
 import { useAuth } from '../../context/AuthContext';
@@ -23,6 +24,14 @@ export default function Layout() {
 
   const activePanel = panel.path === location.pathname ? panel.name : null;
   const { notifications, unreadCount, error } = useNotifications(activePanel === 'notifications');
+
+  // С кем открыта переписка: id из адреса /messages/:userId (или undefined)
+  const chat = useConversations(useMatch('/messages/:userId')?.params.userId);
+
+  // Новая страница открывается с начала, а не с той прокрутки, что была на прошлой
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
 
   // Клик по пункту-кнопке в меню или футере
   const handleAction = (action) => {
@@ -52,11 +61,12 @@ export default function Layout() {
         <Sidebar
           activePanel={activePanel}
           onAction={handleAction}
-          badges={{ notifications: unreadCount }}
+          badges={{ notifications: unreadCount, messages: chat.unreadChats }}
         />
         <main className={styles.content}>
           <Fragment key={refreshKey}>
-            <Outlet />
+            {/* context — данные для страниц, они берут их через useOutletContext() */}
+            <Outlet context={chat} />
           </Fragment>
         </main>
       </div>

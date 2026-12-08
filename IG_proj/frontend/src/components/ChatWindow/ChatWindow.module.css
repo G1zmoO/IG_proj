@@ -1,0 +1,151 @@
+.chat {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.back {
+  display: none;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--font-16);
+  font-weight: 500;
+}
+
+.state {
+  display: block;
+  font-size: var(--font-12);
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+/* column-reverse: прокрутка считается снизу. Поэтому чат сразу открывается на последнем
+   сообщении, а при подгрузке старых сверху экран не прыгает */
+.scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.messages {
+  padding: 24px 16px;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 0 40px;
+}
+
+.intro b {
+  margin-top: 16px;
+  font-size: var(--font-20);
+}
+
+.secondary {
+  color: var(--color-text-secondary);
+}
+
+.profile {
+  margin-top: 16px;
+  padding: 6px 40px;
+  border-radius: 8px;
+  background: #efefef;
+  font-weight: 500;
+}
+
+.profile:hover {
+  background: var(--color-border);
+}
+
+.more {
+  display: block;
+  margin: 0 auto 16px;
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+.date {
+  margin: 24px 0;
+  font-size: var(--font-12);
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* Мои сообщения — справа: тот же порядок элементов, но в обратную сторону */
+.mine {
+  flex-direction: row-reverse;
+}
+
+.bubble {
+  max-width: min(400px, 70%);
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #efefef;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.mine .bubble {
+  background: #4b00ff;
+  color: #fff;
+}
+
+.seen {
+  margin: 0 40px 0 0;
+  font-size: var(--font-12);
+  text-align: right;
+  color: var(--color-text-secondary);
+}
+
+/* Поле ввода в макете — овальное */
+.form form {
+  margin: 8px 16px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+}
+
+.error {
+  margin: 0 24px;
+  font-size: var(--font-12);
+  color: var(--color-error);
+}
+
+.status {
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 767px) {
+  .header {
+    padding: 8px 16px;
+  }
+
+  .back {
+    display: flex;
+  }
+}

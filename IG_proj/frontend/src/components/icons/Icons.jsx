@@ -127,3 +127,11 @@ export function UploadIcon() {
     </svg>
   );
 }
+
+export function BackIcon() {
+  return (
+    <svg {...base}>
+      <path d="M15 5l-7 7 7 7" />
+    </svg>
+  );
+}

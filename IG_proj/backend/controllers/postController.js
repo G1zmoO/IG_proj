@@ -3,7 +3,7 @@ const User = require('../models/userModel');
 const Like = require('../models/likeModel');
 const Follow = require('../models/followModel');
 const Comment = require('../models/commentModel');
-const { removeNotifications } = require('./notificationController');
+const { createNotification, removeNotifications } = require('./notificationController');
 const { fileToBase64 } = require('../middlewares/uploadMiddleware');
 
 // Какие поля автора показывать в постах (без email и пароля)
@@ -127,6 +127,14 @@ const createPost = async (req, res, next) => {
       image: fileToBase64(req.file),
       caption: req.body?.caption || '',
     });
+
+    // Сообщаем подписчикам о новом посте
+    const followerIds = await Follow.find({ following: req.user._id }).distinct('follower');
+    await Promise.all(
+      followerIds.map((recipient) =>
+        createNotification({ recipient, sender: req.user._id, type: 'post', post: post._id })
+      )
+    );
 
     await post.populate('author', AUTHOR_FIELDS);
     res.status(201).json(post);

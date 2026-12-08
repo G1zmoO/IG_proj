@@ -6,8 +6,18 @@ import Avatar from '../Avatar/Avatar';
 import logo from '../../assets/logo.png';
 import styles from './Sidebar.module.css';
 
+// Иконка пункта меню с красным счётчиком в углу (если count > 0)
+function BadgeIcon({ icon: Icon, active, count }) {
+  return (
+    <span className={styles.icon}>
+      <Icon active={active} />
+      {count > 0 && <span className={styles.badge}>{count > 9 ? '9+' : count}</span>}
+    </span>
+  );
+}
+
 // Левое меню. activePanel — какая панель сейчас открыта ('search' / 'notifications' / null),
-// badges — красные счётчики на пунктах, например { notifications: 3 },
+// badges — красные счётчики на пунктах, например { notifications: 3, messages: 1 },
 // onAction — что делать при клике на пункт-кнопку (открыть панель или окно)
 export default function Sidebar({ activePanel, onAction, badges = {} }) {
   const { user, logout } = useAuth();
@@ -24,7 +34,7 @@ export default function Sidebar({ activePanel, onAction, badges = {} }) {
         </Link>
 
         <ul className={styles.list}>
-          {NAV_ITEMS.map(({ label, to, action, icon: Icon }) => (
+          {NAV_ITEMS.map(({ label, to, action, icon }) => (
             <li key={label}>
               {to ? (
                 // NavLink сам знает, совпадает ли его адрес с текущим (isActive).
@@ -32,7 +42,11 @@ export default function Sidebar({ activePanel, onAction, badges = {} }) {
                 <NavLink to={to} end={to === '/'} className={linkClass}>
                   {({ isActive }) => (
                     <>
-                      <Icon active={isActive && !activePanel} />
+                      <BadgeIcon
+                        icon={icon}
+                        active={isActive && !activePanel}
+                        count={badges[label.toLowerCase()]}
+                      />
                       <span className={styles.label}>{label}</span>
                     </>
                   )}
@@ -43,12 +57,11 @@ export default function Sidebar({ activePanel, onAction, badges = {} }) {
                   className={`${styles.item} ${activePanel === action ? styles.active : ''}`}
                   onClick={() => onAction(action)}
                 >
-                  <span className={styles.icon}>
-                    <Icon active={activePanel === action} />
-                    {badges[action] > 0 && (
-                      <span className={styles.badge}>{badges[action] > 9 ? '9+' : badges[action]}</span>
-                    )}
-                  </span>
+                  <BadgeIcon
+                    icon={icon}
+                    active={activePanel === action}
+                    count={badges[label.toLowerCase()]}
+                  />
                   <span className={styles.label}>{label}</span>
                 </button>
               )}

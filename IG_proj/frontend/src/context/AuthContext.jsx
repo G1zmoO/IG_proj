@@ -38,7 +38,7 @@ export function AuthProvider({ children }) {
     api
       .get('/users/me')
       .then((res) => setUser(res.data))
-      .catch(() => logout())
+      .catch(() => {}) // 401 обработает setUnauthorizedHandler; сервер недоступен — токен не теряем
       .finally(() => setLoading(false));
   }, [logout]);
 

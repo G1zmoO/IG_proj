@@ -1,0 +1,63 @@
+/* Занимает ровно высоту экрана: прокручиваются отдельно список и переписка */
+.page {
+  display: grid;
+  grid-template-columns: 397px minmax(0, 1fr);
+  height: 100vh;
+}
+
+.list {
+  min-height: 0;
+  overflow-y: auto;
+  border-right: 1px solid var(--color-border);
+}
+
+.chat {
+  min-height: 0;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.empty h2 {
+  margin: 0 0 8px;
+  font-size: var(--font-20);
+  color: var(--color-text);
+}
+
+.empty p {
+  margin: 0;
+}
+
+@media (max-width: 1264px) {
+  .page {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+}
+
+/* Телефон: видно что-то одно — список или переписку. dvh учитывает панели браузера */
+@media (max-width: 767px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    height: calc(100dvh - var(--mobile-nav-height));
+  }
+
+  .chat {
+    display: none;
+  }
+
+  .chatOpen .chat {
+    display: block;
+  }
+
+  .chatOpen .list {
+    display: none;
+  }
+}

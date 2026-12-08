@@ -7,6 +7,7 @@ const TEXTS = {
   like: 'liked your photo.',
   comment: 'commented on your photo.',
   follow: 'started following you.',
+  post: 'shared a new photo.',
 };
 
 // Список уведомлений (макет Main-notification)
@@ -33,7 +34,7 @@ export default function NotificationsPanel({ notifications, error, onClose }) {
 
 function NotificationRow({ notification, onClick }) {
   const { sender, post, type, createdAt } = notification;
-  // Лайк и комментарий ведут на пост, подписка — в профиль подписчика
+  // Лайк, комментарий и новый пост ведут на пост, подписка — в профиль подписчика
   const to = post ? `/post/${post._id}` : `/profile/${sender._id}`;
 
   return (

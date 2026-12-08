@@ -5,7 +5,7 @@ A mini Instagram clone: users sign up, publish photo posts, like and comment, fo
 ## Stack
 
 - **Backend:** Node.js, Express, MongoDB + Mongoose, JWT, bcrypt, multer, Socket.io
-- **Frontend:** React (Vite), React Router, axios, CSS Modules
+- **Frontend:** React (Vite), React Router, axios, Socket.io client, CSS Modules
 
 ## Backend: getting started
 
@@ -74,8 +74,10 @@ frontend/src/
 ├── api/          # axios instance: base URL, token interceptor, 401 handling
 ├── assets/       # logo
 ├── components/   # reusable components: Layout, Sidebar, Footer, Modal, Avatar, icons...
-├── context/      # AuthContext: current user, login / logout
+├── context/      # AuthContext: current user; SocketContext: Socket.io connection, who is online
+├── hooks/        # custom hooks: posts, notifications, conversations, image upload...
 ├── pages/        # one component per page
+├── utils/        # dates, number format, validation
 ├── App.jsx       # routes
 └── main.jsx      # entry point
 ```
@@ -145,7 +147,7 @@ Each user automatically joins a private room named after their id.
 | server → client | `receiveMessage` | saved message (sent to both sender and recipient) |
 | server → client | `typing` | `{ from: userId }` |
 | server → client | `messagesRead` | `{ by: userId }`: the other user has read your messages |
-| server → client | `newNotification` | new like / comment / follow notification |
+| server → client | `newNotification` | new like / comment / follow notification, or a new post by someone you follow |
 | server → client | `onlineUsers` | ids of users online (sent once on connect) |
 | server → client | `userOnline` / `userOffline` | id of the user who came online / went offline |
 
