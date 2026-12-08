@@ -18,29 +18,3 @@ div.window {
   text-align: center;
   color: var(--color-text-secondary);
 }
-
-.user {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 16px;
-}
-
-.user:hover {
-  background: var(--color-bg-secondary);
-}
-
-.names {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.names b {
-  font-weight: 500;
-}
-
-.fullName {
-  color: var(--color-text-secondary);
-}

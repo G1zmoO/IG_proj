@@ -106,6 +106,7 @@ Images (avatar, post image) are sent as `multipart/form-data` (max 5 MB, JPG/PNG
 | DELETE | `/posts/:id` | Delete post with its likes, comments and notifications (author only) |
 | POST | `/likes/post/:postId` | Like / unlike (toggle) |
 | GET | `/likes/post/:postId` | Users who liked the post |
+| POST | `/likes/comment/:commentId` | Like / unlike a comment (toggle) |
 | GET | `/comments/post/:postId` | Comments of a post |
 | POST | `/comments/post/:postId` | Add comment: `{ text }` |
 | DELETE | `/comments/:id` | Delete comment (comment author or post author) |

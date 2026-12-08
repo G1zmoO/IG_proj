@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import api, { getErrorMessage } from '../api/axios';
+import api, { getErrorMessage, isNotFound } from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import usePosts from '../hooks/usePosts';
 import Avatar from '../components/Avatar/Avatar';
@@ -8,6 +8,7 @@ import PostModal from '../components/PostModal/PostModal';
 import UserListModal from '../components/UserListModal/UserListModal';
 import { LinkIcon } from '../components/icons/Icons';
 import { formatNumber } from '../utils/format';
+import NotFound from './NotFound';
 import styles from './Profile.module.css';
 
 const BIO_LIMIT = 100; // длинное описание сворачиваем, остальное по кнопке "more"
@@ -27,7 +28,7 @@ function ProfileContent({ id }) {
   const { user, logout } = useAuth();
   const { posts, setPosts, updatePost, removePost, toggleLike } = usePosts();
   const [profile, setProfile] = useState(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null); // ошибка загрузки целиком: по ней выбираем, что показать
   const [openId, setOpenId] = useState(null); // открытый пост
   const [list, setList] = useState(null); // открытый список: 'followers' / 'following'
   const [bioOpen, setBioOpen] = useState(false);
@@ -43,7 +44,7 @@ function ProfileContent({ id }) {
         setProfile(userRes.data);
         setPosts(postsRes.data);
       })
-      .catch((err) => !cancelled && setError(getErrorMessage(err)));
+      .catch((err) => !cancelled && setError(err));
     return () => {
       cancelled = true;
     };
@@ -77,7 +78,8 @@ function ProfileContent({ id }) {
     setProfile((p) => ({ ...p, postsCount: p.postsCount - 1 }));
   };
 
-  if (error) return <p className={styles.status}>{error}</p>;
+  if (error && isNotFound(error)) return <NotFound />;
+  if (error) return <p className={styles.status}>{getErrorMessage(error)}</p>;
   if (!profile) return <p className={styles.status}>Loading...</p>;
 
   const { bio, website } = profile;

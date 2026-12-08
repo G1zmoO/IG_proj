@@ -1,0 +1,56 @@
+.box {
+  position: relative;
+  margin-bottom: 24px;
+}
+
+.input {
+  width: 100%;
+  height: 40px;
+  padding: 0 40px 0 16px;
+  border: none;
+  border-radius: 8px;
+  background: #efefef;
+  font: inherit;
+  font-size: var(--font-16);
+}
+
+.clear {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  color: var(--color-text-secondary);
+}
+
+.clear svg {
+  width: 16px;
+  height: 16px;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.heading h3 {
+  margin: 0;
+  font-size: var(--font-16);
+  font-weight: 500;
+}
+
+.clearAll {
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+/* Подсветка строки при наведении доходит до краёв панели */
+.list {
+  margin: 0 -16px;
+}
+
+.status {
+  margin: 0;
+  color: var(--color-text-secondary);
+}

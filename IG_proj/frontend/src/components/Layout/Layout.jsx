@@ -3,11 +3,12 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from '../Sidebar/Sidebar';
 import Footer from '../Footer/Footer';
 import SidePanel from '../SidePanel/SidePanel';
+import SearchPanel from '../SearchPanel/SearchPanel';
+import NotificationsPanel from '../NotificationsPanel/NotificationsPanel';
+import useNotifications from '../../hooks/useNotifications';
 import PostForm from '../PostForm/PostForm';
 import { useAuth } from '../../context/AuthContext';
 import styles from './Layout.module.css';
-
-const PANEL_TITLES = { search: 'Search', notifications: 'Notifications' };
 
 // Общий каркас всех внутренних страниц: меню слева, страница справа, футер снизу.
 // Сама страница подставляется на место <Outlet />
@@ -21,6 +22,7 @@ export default function Layout() {
   const [panel, setPanel] = useState({ name: null, path: null });
 
   const activePanel = panel.path === location.pathname ? panel.name : null;
+  const { notifications, unreadCount, error } = useNotifications(activePanel === 'notifications');
 
   // Клик по пункту-кнопке в меню или футере
   const handleAction = (action) => {
@@ -47,7 +49,11 @@ export default function Layout() {
   return (
     <div className={styles.page}>
       <div className={styles.row}>
-        <Sidebar activePanel={activePanel} onAction={handleAction} />
+        <Sidebar
+          activePanel={activePanel}
+          onAction={handleAction}
+          badges={{ notifications: unreadCount }}
+        />
         <main className={styles.content}>
           <Fragment key={refreshKey}>
             <Outlet />
@@ -56,10 +62,15 @@ export default function Layout() {
       </div>
       <Footer onAction={handleAction} />
 
-      {PANEL_TITLES[activePanel] && (
-        <SidePanel title={PANEL_TITLES[activePanel]} onClose={closePanel}>
-          {/* Содержимое панелей — этап 15 */}
-          <p className={styles.soon}>Coming at stage 15.</p>
+      {activePanel === 'search' && (
+        <SidePanel title="Search" onClose={closePanel}>
+          <SearchPanel onClose={closePanel} />
+        </SidePanel>
+      )}
+
+      {activePanel === 'notifications' && (
+        <SidePanel title="Notifications" onClose={closePanel}>
+          <NotificationsPanel notifications={notifications} error={error} onClose={closePanel} />
         </SidePanel>
       )}
 

@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { createPortal } from 'react-dom';
+import useEscape from '../../hooks/useEscape';
 import { CloseIcon } from '../icons/Icons';
 import styles from './Modal.module.css';
 
@@ -7,17 +8,7 @@ import styles from './Modal.module.css';
 // Переиспользуется: создание поста, открытый пост, списки подписчиков
 export default function Modal({ onClose, children, className = '' }) {
   const overlayRef = useRef(null);
-
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key !== 'Escape') return;
-      // Окна могут лежать друг на друге (меню поста поверх поста): Esc закрывает только верхнее
-      const modals = document.querySelectorAll('[data-modal]');
-      if (modals[modals.length - 1] === overlayRef.current) onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  useEscape(overlayRef, onClose);
 
   // createPortal рисует окно прямо в <body>, поверх всей вёрстки,
   // чтобы его не обрезали overflow и z-index родителей

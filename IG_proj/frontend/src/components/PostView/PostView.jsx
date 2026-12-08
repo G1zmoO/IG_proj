@@ -7,10 +7,10 @@ import CommentForm from '../CommentForm/CommentForm';
 import FollowLink from '../FollowLink/FollowLink';
 import PostForm from '../PostForm/PostForm';
 import PostMenu from '../PostMenu/PostMenu';
-import { MoreIcon } from '../icons/Icons';
+import { HeartIcon, MoreIcon } from '../icons/Icons';
 import PostActions from '../PostActions/PostActions';
 import { timeAgo } from '../../utils/date';
-import { likesText } from '../../utils/format';
+import { formatNumber, likesText } from '../../utils/format';
 import styles from './PostView.module.css';
 
 // Пост целиком (макеты My post и Other post): слева картинка, справа автор, подпись и комментарии.
@@ -25,6 +25,7 @@ export default function PostView({ post, onClose, onLike, onFollow, onUpdate, on
   const inputRef = useRef(null); // чтобы поставить курсор в поле комментария
   const listRef = useRef(null); // чтобы прокрутить к новому комментарию
   const deleting = useRef(new Set()); // комментарии, которые сейчас удаляются
+  const liking = useRef(new Set()); // комментарии, лайк которых сейчас отправляется
   const { author } = post;
   const isMine = author._id === user._id;
   const closeDialog = useCallback(() => setDialog(null), []);
@@ -86,6 +87,27 @@ export default function PostView({ post, onClose, onLike, onFollow, onUpdate, on
     }
   };
 
+  // Лайк комментария: сердечко меняется сразу, при ошибке — откат (как у лайка поста)
+  const likeComment = async (comment) => {
+    if (liking.current.has(comment._id)) return;
+    liking.current.add(comment._id);
+
+    const change = (isLiked, likesCount) =>
+      setComments((prev) =>
+        prev.map((c) => (c._id === comment._id ? { ...c, isLiked, likesCount } : c))
+      );
+
+    change(!comment.isLiked, comment.likesCount + (comment.isLiked ? -1 : 1));
+    try {
+      const { data } = await api.post(`/likes/comment/${comment._id}`);
+      change(data.liked, data.likesCount);
+    } catch {
+      change(comment.isLiked, comment.likesCount);
+    } finally {
+      liking.current.delete(comment._id);
+    }
+  };
+
   // Удалить комментарий может его автор или автор поста (так же проверяет и сервер)
   const canDelete = (comment) => comment.author._id === user._id || isMine;
 
@@ -132,6 +154,9 @@ export default function PostView({ post, onClose, onLike, onFollow, onUpdate, on
                 author={comment.author}
                 text={comment.text}
                 date={comment.createdAt}
+                isLiked={comment.isLiked}
+                likesCount={comment.likesCount}
+                onLike={() => likeComment(comment)}
                 onNavigate={onClose}
                 onDelete={canDelete(comment) ? () => deleteComment(comment._id) : null}
               />
@@ -180,8 +205,9 @@ export default function PostView({ post, onClose, onLike, onFollow, onUpdate, on
   );
 }
 
-// Строка "аватар + имя + текст + время": и подпись автора, и комментарии выглядят одинаково
-function TextRow({ author, text, date, onDelete, onNavigate }) {
+// Строка "аватар + имя + текст + время": и подпись автора, и комментарии выглядят одинаково.
+// onLike есть только у комментариев: сердечко справа
+function TextRow({ author, text, date, isLiked, likesCount, onLike, onDelete, onNavigate }) {
   return (
     <div className={styles.row}>
       <Link to={`/profile/${author._id}`} onClick={onNavigate}>
@@ -196,6 +222,9 @@ function TextRow({ author, text, date, onDelete, onNavigate }) {
         </p>
         <p className={styles.date}>
           {timeAgo(date)}
+          {likesCount > 0 && (
+            <span className={styles.commentLikes}>Likes: {formatNumber(likesCount)}</span>
+          )}
           {onDelete && (
             <button type="button" className={styles.delete} onClick={onDelete}>
               Delete
@@ -203,6 +232,17 @@ function TextRow({ author, text, date, onDelete, onNavigate }) {
           )}
         </p>
       </div>
+      {onLike && (
+        <button
+          type="button"
+          className={`${styles.heart} ${isLiked ? styles.heartLiked : ''}`}
+          onClick={onLike}
+          aria-label={isLiked ? 'Unlike comment' : 'Like comment'}
+          aria-pressed={isLiked}
+        >
+          <HeartIcon active={isLiked} />
+        </button>
+      )}
     </div>
   );
 }

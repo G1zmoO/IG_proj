@@ -1,0 +1,45 @@
+.page {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  padding: 88px 24px 40px;
+}
+
+.image {
+  width: 300px;
+  height: fit-content;
+}
+
+.title {
+  margin: 56px 0 16px;
+  font-size: var(--font-24);
+  font-weight: 700;
+}
+
+.text {
+  margin: 0 0 24px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.link {
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+@media (max-width: 900px) {
+  .page {
+    flex-direction: column;
+    align-items: center;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .image {
+    width: 200px;
+  }
+
+  .title {
+    margin-top: 0;
+  }
+}

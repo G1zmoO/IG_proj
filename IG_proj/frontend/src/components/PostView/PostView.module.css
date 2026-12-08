@@ -70,6 +70,7 @@
 }
 
 .rowBody {
+  flex: 1;
   min-width: 0;
 }
 
@@ -84,6 +85,33 @@
   margin: 4px 0 0;
   font-size: var(--font-12);
   color: var(--color-text-secondary);
+}
+
+.commentLikes {
+  margin-left: 12px;
+  font-weight: 500;
+}
+
+/* Отступы вокруг маленького сердечка — чтобы по нему было легко попасть */
+.heart {
+  display: flex;
+  flex-shrink: 0;
+  align-self: flex-start;
+  padding: 8px;
+  margin-right: -8px;
+}
+
+.heart svg {
+  width: 14px;
+  height: 14px;
+}
+
+.heart:hover {
+  opacity: 0.6;
+}
+
+.heartLiked {
+  color: var(--color-error);
 }
 
 .delete {

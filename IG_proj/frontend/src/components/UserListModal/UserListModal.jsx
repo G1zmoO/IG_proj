@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import api, { getErrorMessage } from '../../api/axios';
-import Avatar from '../Avatar/Avatar';
 import Modal from '../Modal/Modal';
+import UserRow from '../UserRow/UserRow';
 import styles from './UserListModal.module.css';
 
 // Список людей в окне. type: 'followers' — подписчики, 'following' — подписки
@@ -28,13 +27,7 @@ export default function UserListModal({ userId, type, onClose }) {
       {!users && !error && <p className={styles.status}>Loading...</p>}
       {users?.length === 0 && <p className={styles.status}>Nobody here yet.</p>}
       {users?.map((u) => (
-        <Link key={u._id} to={`/profile/${u._id}`} className={styles.user} onClick={onClose}>
-          <Avatar src={u.avatar} size={40} alt="" />
-          <span className={styles.names}>
-            <b>{u.username}</b>
-            <span className={styles.fullName}>{u.fullName}</span>
-          </span>
-        </Link>
+        <UserRow key={u._id} user={u} onClick={onClose} />
       ))}
     </Modal>
   );

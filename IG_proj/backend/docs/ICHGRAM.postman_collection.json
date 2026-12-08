@@ -660,6 +660,29 @@
           ]
         },
         {
+          "name": "Toggle comment like",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/likes/comment/{{commentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "likes",
+                "comment",
+                "{{commentId}}"
+              ]
+            }
+          }
+        },
+        {
           "name": "Delete comment",
           "request": {
             "method": "DELETE",

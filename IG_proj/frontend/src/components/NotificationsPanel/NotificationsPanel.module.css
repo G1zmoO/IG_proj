@@ -1,0 +1,49 @@
+.group {
+  margin-bottom: 24px;
+}
+
+.heading {
+  margin: 0 0 8px;
+  font-size: var(--font-16);
+  font-weight: 500;
+}
+
+/* Подсветка строки при наведении доходит до краёв панели */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 -16px;
+  padding: 8px 16px;
+}
+
+.row:hover {
+  background: var(--color-bg-secondary);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.text b {
+  font-weight: 500;
+}
+
+.time,
+.status {
+  color: var(--color-text-secondary);
+}
+
+.status {
+  margin: 0;
+}
+
+.photo {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  object-fit: cover;
+}

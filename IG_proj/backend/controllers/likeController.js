@@ -1,4 +1,5 @@
 const Like = require('../models/likeModel');
+const Comment = require('../models/commentModel');
 const Post = require('../models/postModel');
 const { createNotification, removeNotifications } = require('./notificationController');
 
@@ -64,4 +65,34 @@ const getPostLikes = async (req, res, next) => {
   }
 };
 
-module.exports = { toggleLike, getPostLikes };
+// POST /api/likes/comment/:commentId — поставить или снять лайк с комментария (toggle)
+const toggleCommentLike = async (req, res, next) => {
+  try {
+    const { commentId } = req.params;
+    const userId = req.user._id;
+    const options = { returnDocument: 'after' };
+
+    // 1. Ищем комментарий, где наш id уже есть в likes, и убираем его ($pull)
+    let comment = await Comment.findOneAndUpdate(
+      { _id: commentId, likes: userId },
+      { $pull: { likes: userId } },
+      options
+    );
+    const liked = !comment;
+
+    // 2. Не нашли — лайка не было, ставим.
+    // $addToSet не добавит id второй раз, даже при двойном клике
+    if (!comment) {
+      comment = await Comment.findByIdAndUpdate(commentId, { $addToSet: { likes: userId } }, options);
+    }
+    if (!comment) {
+      return res.status(404).json({ message: 'Comment not found' });
+    }
+
+    res.json({ liked, likesCount: comment.likes.length });
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { toggleLike, getPostLikes, toggleCommentLike };

@@ -7,8 +7,9 @@ import logo from '../../assets/logo.png';
 import styles from './Sidebar.module.css';
 
 // Левое меню. activePanel — какая панель сейчас открыта ('search' / 'notifications' / null),
+// badges — красные счётчики на пунктах, например { notifications: 3 },
 // onAction — что делать при клике на пункт-кнопку (открыть панель или окно)
-export default function Sidebar({ activePanel, onAction }) {
+export default function Sidebar({ activePanel, onAction, badges = {} }) {
   const { user, logout } = useAuth();
 
   // Пока открыта панель, подсвечиваем её пункт, а не текущую страницу (как в Instagram)
@@ -42,7 +43,12 @@ export default function Sidebar({ activePanel, onAction }) {
                   className={`${styles.item} ${activePanel === action ? styles.active : ''}`}
                   onClick={() => onAction(action)}
                 >
-                  <Icon active={activePanel === action} />
+                  <span className={styles.icon}>
+                    <Icon active={activePanel === action} />
+                    {badges[action] > 0 && (
+                      <span className={styles.badge}>{badges[action] > 9 ? '9+' : badges[action]}</span>
+                    )}
+                  </span>
                   <span className={styles.label}>{label}</span>
                 </button>
               )}

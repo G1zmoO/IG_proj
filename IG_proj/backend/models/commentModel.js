@@ -19,6 +19,9 @@ const commentSchema = new mongoose.Schema(
       trim: true,
       maxlength: [1000, 'Comment must be at most 1000 characters'],
     },
+    // Кто лайкнул комментарий: массив id пользователей прямо в комментарии.
+    // Удалили комментарий — его лайки исчезли вместе с ним
+    likes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   },
   { timestamps: true }
 );

@@ -42,3 +42,6 @@ export const getErrorMessage = (error) =>
   error.response?.data?.message || 'Something went wrong. Please try again.';
 
 export default api;
+
+// Такой страницы нет: 404 — не найдено, 400 — неправильный id в адресе
+export const isNotFound = (error) => [400, 404].includes(error.response?.status);

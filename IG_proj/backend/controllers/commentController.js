@@ -4,6 +4,17 @@ const { createNotification, removeNotifications } = require('./notificationContr
 
 const AUTHOR_FIELDS = 'username fullName avatar';
 
+// Вместо массива likes клиенту отдаём то, что нужно для показа:
+// сколько всего лайков и лайкнул ли текущий пользователь
+const toClient = (comment, userId) => {
+  const { likes, ...data } = comment.toJSON();
+  return {
+    ...data,
+    likesCount: likes.length,
+    isLiked: likes.some((id) => id.toString() === userId.toString()),
+  };
+};
+
 // GET /api/comments/post/:postId — все комментарии к посту, старые сверху (как в Instagram)
 const getPostComments = async (req, res, next) => {
   try {
@@ -18,7 +29,7 @@ const getPostComments = async (req, res, next) => {
       .sort({ createdAt: 1 })
       .populate('author', AUTHOR_FIELDS);
 
-    res.json(comments);
+    res.json(comments.map((comment) => toClient(comment, req.user._id)));
   } catch (error) {
     next(error);
   }
@@ -47,7 +58,7 @@ const addComment = async (req, res, next) => {
     });
 
     await comment.populate('author', AUTHOR_FIELDS);
-    res.status(201).json(comment);
+    res.status(201).json(toClient(comment, req.user._id));
   } catch (error) {
     next(error);
   }

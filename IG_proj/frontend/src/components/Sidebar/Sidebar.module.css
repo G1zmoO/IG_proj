@@ -50,6 +50,27 @@
   background-color: rgba(0, 0, 0, 0.05);
 }
 
+/* Красный счётчик в углу иконки */
+.icon {
+  position: relative;
+  display: flex;
+}
+
+.badge {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--color-error);
+  color: #fff;
+  font-size: var(--font-12);
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+}
+
 /* Активный пункт: жирный текст (иконка заливается в самом компоненте) */
 .active {
   font-weight: 700;
