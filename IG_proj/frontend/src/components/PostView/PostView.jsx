@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api, { getErrorMessage } from '../../api/axios';
-import { useAuth } from '../../context/AuthContext';
+import { useDispatch, useSelector } from 'react-redux';
+import { changeCommentsCount, toggleLike, updatePost } from '../../store/postsSlice';
+import { selectUser } from '../../store/authSlice';
 import Avatar from '../Avatar/Avatar';
 import CommentForm from '../CommentForm/CommentForm';
 import FollowLink from '../FollowLink/FollowLink';
@@ -16,8 +18,9 @@ import styles from './PostView.module.css';
 // Пост целиком (макеты My post и Other post): слева картинка, справа автор, подпись и комментарии.
 // Показывается и в окне (PostModal), и на отдельной странице /post/:id (PostPage).
 // onClose есть только в окне
-export default function PostView({ post, onClose, onLike, onFollow, onUpdate, onDelete }) {
-  const { user } = useAuth();
+export default function PostView({ post, onClose, onFollow, onDelete }) {
+  const dispatch = useDispatch();
+  const user = useSelector(selectUser);
   const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -60,7 +63,7 @@ export default function PostView({ post, onClose, onLike, onFollow, onUpdate, on
     try {
       const { data } = await api.post(`/comments/post/${post._id}`, { text });
       setComments((prev) => [...prev, data]);
-      onUpdate(post._id, (p) => ({ commentsCount: p.commentsCount + 1 }));
+      dispatch(changeCommentsCount({ postId: post._id, delta: 1 }));
       // Ждём, пока React нарисует новый комментарий, и прокручиваем к нему
       requestAnimationFrame(() => {
         if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
@@ -79,7 +82,7 @@ export default function PostView({ post, onClose, onLike, onFollow, onUpdate, on
     try {
       await api.delete(`/comments/${commentId}`);
       setComments((prev) => prev.filter((c) => c._id !== commentId));
-      onUpdate(post._id, (p) => ({ commentsCount: p.commentsCount - 1 }));
+      dispatch(changeCommentsCount({ postId: post._id, delta: -1 }));
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -166,7 +169,7 @@ export default function PostView({ post, onClose, onLike, onFollow, onUpdate, on
         <div className={styles.bottom}>
           <PostActions
             isLiked={post.isLiked}
-            onLike={() => onLike(post)}
+            onLike={() => dispatch(toggleLike(post))}
             onComment={() => inputRef.current.focus()}
           />
           <p className={styles.likes}>{likesText(post.likesCount)}</p>
@@ -196,7 +199,7 @@ export default function PostView({ post, onClose, onLike, onFollow, onUpdate, on
           post={post}
           onClose={closeDialog}
           onSaved={(saved) => {
-            onUpdate(post._id, () => ({ caption: saved.caption, image: saved.image }));
+            dispatch(updatePost({ postId: post._id, changes: { caption: saved.caption, image: saved.image } }));
             closeDialog();
           }}
         />

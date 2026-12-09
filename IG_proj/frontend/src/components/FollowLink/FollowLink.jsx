@@ -1,9 +1,10 @@
-import { useAuth } from '../../context/AuthContext';
+import { useSelector } from 'react-redux';
+import { selectUser } from '../../store/authSlice';
 import styles from './FollowLink.module.css';
 
 // "• follow" рядом с именем автора. На своих постах не показывается
 export default function FollowLink({ author, onToggle }) {
-  const { user } = useAuth();
+  const user = useSelector(selectUser);
   if (author._id === user._id) return null;
 
   return (

@@ -1,18 +1,29 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { io } from 'socket.io-client';
 import { TOKEN_KEY } from '../api/axios';
-import { useAuth } from './AuthContext';
+import { selectUser } from '../store/authSlice';
+import { fetchNotifications, notificationReceived } from '../store/notificationsSlice';
+import {
+  fetchConversations,
+  messageReceived,
+  onlineUsersReceived,
+  userOffline,
+  userOnline,
+} from '../store/chatSlice';
 
-// Одно подключение Socket.io на всё приложение: для уведомлений и чата
-const SocketContext = createContext({ socket: null, onlineIds: [] });
+// Одно подключение Socket.io на всё приложение: для уведомлений и чата.
+// Сам объект сокета хранится в контексте, а не в Redux: в store кладут только
+// простые данные (объекты, массивы, строки), а сокет — "живое" соединение с методами.
+// Данные, которые приходят по сокету, наоборот, отправляем в store через dispatch
+const SocketContext = createContext(null);
 
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
 
 export function SocketProvider({ children }) {
-  const { user } = useAuth();
+  const dispatch = useDispatch();
+  const userId = useSelector(selectUser)?._id;
   const [socket, setSocket] = useState(null);
-  const [onlineIds, setOnlineIds] = useState([]); // id пользователей, которые сейчас на сайте
-  const userId = user?._id;
 
   // Вошли — подключаемся, вышли (или сменили аккаунт) — отключаемся
   useEffect(() => {
@@ -20,32 +31,36 @@ export function SocketProvider({ children }) {
 
     // Сервер узнаёт нас по тому же токену, что и в обычных запросах
     const newSocket = io(SOCKET_URL, { auth: { token: localStorage.getItem(TOKEN_KEY) } });
-    // Отдаём компонентам, только когда связь установлена
-    newSocket.on('connect', () => setSocket(newSocket));
+    let requests = [];
 
+    // connect срабатывает при первом подключении и после каждого переподключения:
+    // загружаем уведомления и диалоги (заодно то, что пропустили, пока связи не было)
+    newSocket.on('connect', () => {
+      setSocket(newSocket); // отдаём компонентам, только когда связь установлена
+      requests = [dispatch(fetchNotifications()), dispatch(fetchConversations())];
+    });
+
+    // События сервера → actions Redux
+    newSocket.on('newNotification', (n) => dispatch(notificationReceived(n)));
+    newSocket.on('receiveMessage', (message) => dispatch(messageReceived({ message, myId: userId })));
     // Кто онлайн: сначала приходит весь список, потом — только изменения
-    newSocket.on('onlineUsers', setOnlineIds);
-    newSocket.on('userOnline', (id) => setOnlineIds((prev) => [...prev.filter((x) => x !== id), id]));
-    newSocket.on('userOffline', (id) => setOnlineIds((prev) => prev.filter((x) => x !== id)));
-    newSocket.on('disconnect', () => setOnlineIds([]));
+    newSocket.on('onlineUsers', (ids) => dispatch(onlineUsersReceived(ids)));
+    newSocket.on('userOnline', (id) => dispatch(userOnline(id)));
+    newSocket.on('userOffline', (id) => dispatch(userOffline(id)));
+    newSocket.on('disconnect', () => dispatch(onlineUsersReceived([])));
 
     return () => {
+      requests.forEach((request) => request.abort()); // ответы для старого подключения не нужны
       newSocket.off(); // снимаем все обработчики
       newSocket.disconnect();
       setSocket(null);
-      setOnlineIds([]);
+      dispatch(onlineUsersReceived([]));
     };
-  }, [userId]);
+  }, [userId, dispatch]);
 
-  return (
-    <SocketContext.Provider value={{ socket, onlineIds }}>{children}</SocketContext.Provider>
-  );
+  return <SocketContext.Provider value={socket}>{children}</SocketContext.Provider>;
 }
 
-// Хуки для компонентов:
-//   const socket = useSocket();          — подключение (null, пока его нет)
-//   const isOnline = useIsOnline(id);    — на сайте ли сейчас пользователь
+// Хук для компонентов: const socket = useSocket(); — подключение (null, пока его нет)
 // eslint-disable-next-line react/only-export-components
-export const useSocket = () => useContext(SocketContext).socket;
-// eslint-disable-next-line react/only-export-components
-export const useIsOnline = (userId) => useContext(SocketContext).onlineIds.includes(userId);
+export const useSocket = () => useContext(SocketContext);

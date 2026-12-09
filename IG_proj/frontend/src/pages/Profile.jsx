@@ -1,8 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api, { getErrorMessage, isNotFound } from '../api/axios';
-import { useAuth } from '../context/AuthContext';
-import usePosts from '../hooks/usePosts';
+import { useDispatch, useSelector } from 'react-redux';
+import { logout, selectUser } from '../store/authSlice';
+import {
+  clearPosts,
+  removePost,
+  selectPosts,
+  setPosts,
+} from '../store/postsSlice';
 import Avatar from '../components/Avatar/Avatar';
 import PostModal from '../components/PostModal/PostModal';
 import UserListModal from '../components/UserListModal/UserListModal';
@@ -25,8 +31,9 @@ export default function Profile() {
 }
 
 function ProfileContent({ id }) {
-  const { user, logout } = useAuth();
-  const { posts, setPosts, updatePost, removePost, toggleLike } = usePosts();
+  const user = useSelector(selectUser);
+  const dispatch = useDispatch();
+  const posts = useSelector(selectPosts);
   const [profile, setProfile] = useState(null);
   const [error, setError] = useState(null); // ошибка загрузки целиком: по ней выбираем, что показать
   const [openId, setOpenId] = useState(null); // открытый пост
@@ -42,13 +49,16 @@ function ProfileContent({ id }) {
       .then(([userRes, postsRes]) => {
         if (cancelled) return;
         setProfile(userRes.data);
-        setPosts(postsRes.data);
+        dispatch(setPosts(postsRes.data));
       })
       .catch((err) => !cancelled && setError(err));
     return () => {
       cancelled = true;
     };
-  }, [id, setPosts]);
+  }, [id, dispatch]);
+
+  // Ушли со страницы — очищаем список постов
+  useEffect(() => () => dispatch(clearPosts()), [dispatch]);
 
   const closePost = useCallback(() => setOpenId(null), []);
   const closeList = useCallback(() => setList(null), []);
@@ -74,7 +84,7 @@ function ProfileContent({ id }) {
   };
 
   const handleDelete = (postId) => {
-    removePost(postId);
+    dispatch(removePost(postId));
     setProfile((p) => ({ ...p, postsCount: p.postsCount - 1 }));
   };
 
@@ -102,7 +112,7 @@ function ProfileContent({ id }) {
                   Edit profile
                 </Link>
                 {/* На телефоне в меню нет места для Log out — показываем здесь */}
-                <button type="button" className={`${styles.button} ${styles.logout}`} onClick={logout}>
+                <button type="button" className={`${styles.button} ${styles.logout}`} onClick={() => dispatch(logout())}>
                   Log out
                 </button>
               </>
@@ -170,9 +180,7 @@ function ProfileContent({ id }) {
           // Подписка хранится в profile — так кнопка в шапке и ссылка в окне всегда совпадают
           post={{ ...openPost, author: { ...openPost.author, isFollowing: profile.isFollowing } }}
           onClose={closePost}
-          onLike={toggleLike}
           onFollow={toggleFollow}
-          onUpdate={updatePost}
           onDelete={handleDelete}
         />
       )}

@@ -1,5 +1,8 @@
-import { Navigate, useOutletContext, useParams } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useCallback } from 'react';
+import { Navigate, useParams } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { markRead } from '../store/chatSlice';
+import { selectUser } from '../store/authSlice';
 import ChatWindow from '../components/ChatWindow/ChatWindow';
 import ConversationList from '../components/ConversationList/ConversationList';
 import styles from './Messages.module.css';
@@ -8,9 +11,12 @@ import styles from './Messages.module.css';
 // /messages — только список, /messages/:userId — переписка с пользователем
 export default function Messages() {
   const { userId } = useParams();
-  const { user } = useAuth();
-  // Данные, которые Layout передал страницам через <Outlet context={...} />
-  const { conversations, error, markRead } = useOutletContext();
+  const user = useSelector(selectUser);
+  const dispatch = useDispatch();
+  // Диалоги лежат в store: их загружает и обновляет SocketProvider
+  const { conversations, error } = useSelector((state) => state.chat);
+  // useCallback: ChatWindow вызывает onRead внутри useEffect
+  const handleRead = useCallback((id) => dispatch(markRead(id)), [dispatch]);
 
   // Писать самому себе нельзя
   if (userId === user._id) return <Navigate to="/messages" replace />;
@@ -24,7 +30,7 @@ export default function Messages() {
       <div className={styles.chat}>
         {userId ? (
           // key: для другого собеседника React создаст переписку заново, с чистым состоянием
-          <ChatWindow key={userId} userId={userId} onRead={markRead} />
+          <ChatWindow key={userId} userId={userId} onRead={handleRead} />
         ) : (
           <div className={styles.empty}>
             <h2>Your messages</h2>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../../api/axios';
-import { useAuth } from '../../context/AuthContext';
+import { useSelector } from 'react-redux';
+import { selectUser } from '../../store/authSlice';
 import { CloseIcon } from '../icons/Icons';
 import UserRow from '../UserRow/UserRow';
 import styles from './SearchPanel.module.css';
@@ -20,7 +21,7 @@ const readRecent = (key) => {
 
 // Поиск пользователей (макет Main-search)
 export default function SearchPanel({ onClose }) {
-  const { user } = useAuth();
+  const user = useSelector(selectUser);
   const recentKey = `ichgram_recent_${user._id}`; // у каждого аккаунта свой список
   const [query, setQuery] = useState('');
   const [results, setResults] = useState(null); // null — ещё не искали

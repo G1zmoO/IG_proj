@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import api, { getErrorMessage } from '../../api/axios';
-import { useAuth } from '../../context/AuthContext';
+import { useSelector } from 'react-redux';
+import { selectUser } from '../../store/authSlice';
 import useImageFile from '../../hooks/useImageFile';
 import { IMAGE_ACCEPT } from '../../utils/image';
 import Avatar from '../Avatar/Avatar';
@@ -14,7 +15,7 @@ const CAPTION_MAX = 2200;
 // Окно "Create new post" (макет Add post). Если передан post — это редактирование.
 // onSaved(post) вызывается, когда сервер сохранил пост
 export default function PostForm({ post, onClose, onSaved }) {
-  const { user } = useAuth();
+  const user = useSelector(selectUser);
   const { file, preview, fileError, chooseFile } = useImageFile();
   const [caption, setCaption] = useState(post?.caption || '');
   const [saving, setSaving] = useState(false);

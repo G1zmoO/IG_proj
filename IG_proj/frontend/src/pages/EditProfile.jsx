@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api, { getErrorMessage } from '../api/axios';
-import { useAuth } from '../context/AuthContext';
+import { useDispatch, useSelector } from 'react-redux';
+import { selectUser, userUpdated } from '../store/authSlice';
 import useImageFile from '../hooks/useImageFile';
 import { IMAGE_ACCEPT } from '../utils/image';
 import { fieldFromServerMessage, validateUsername } from '../utils/validation';
@@ -13,7 +14,8 @@ const BIO_MAX = 150;
 
 // Редактирование профиля (макет Edit Profile)
 export default function EditProfile() {
-  const { user, updateUser } = useAuth();
+  const user = useSelector(selectUser);
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const { file, preview, fileError, chooseFile } = useImageFile();
   const [form, setForm] = useState({
@@ -46,7 +48,7 @@ export default function EditProfile() {
     setSaving(true);
     try {
       const res = await api.put('/users/me', data);
-      updateUser(res.data); // меню и все страницы сразу увидят новое имя и аватар
+      dispatch(userUpdated(res.data)); // меню и все страницы сразу увидят новое имя и аватар
       navigate(`/profile/${user._id}`);
     } catch (err) {
       const message = getErrorMessage(err);

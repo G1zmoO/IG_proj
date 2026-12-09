@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import api, { getErrorMessage } from '../api/axios';
-import { useAuth } from '../context/AuthContext';
+import { useDispatch } from 'react-redux';
+import { login } from '../store/authSlice';
 import FormInput from '../components/FormInput/FormInput';
 import Button from '../components/Button/Button';
 import { validatePassword } from '../utils/validation';
@@ -12,7 +13,7 @@ import styles from './Auth.module.css';
 // В макете её нет, оформлена так же, как "Reset"
 export default function NewPassword() {
   const { token } = useParams(); // токен из адреса ссылки
-  const { login } = useAuth();
+  const dispatch = useDispatch();
   const [form, setForm] = useState({ password: '', confirm: '' });
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -32,7 +33,7 @@ export default function NewPassword() {
     setLoading(true);
     try {
       const { data } = await api.post(`/auth/reset-password/${token}`, { password: form.password });
-      login(data.token, data.user); // сервер сразу входит под новым паролем
+      dispatch(login(data.token, data.user)); // сервер сразу входит под новым паролем
     } catch (err) {
       setErrors({ form: getErrorMessage(err) });
       setLoading(false);

@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api, { getErrorMessage, isNotFound } from '../api/axios';
-import usePosts from '../hooks/usePosts';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+  clearPosts,
+  selectPosts,
+  setPosts,
+  toggleFollow,
+} from '../store/postsSlice';
 import PostView from '../components/PostView/PostView';
 import NotFound from './NotFound';
 import styles from './PostPage.module.css';
@@ -15,20 +21,23 @@ export default function PostPage() {
 
 function PostPageContent({ id }) {
   const navigate = useNavigate();
-  const { posts, setPosts, updatePost, toggleLike, toggleFollow } = usePosts();
+  const dispatch = useDispatch();
+  const posts = useSelector(selectPosts);
   const [error, setError] = useState(null); // ошибка загрузки целиком: по ней выбираем, что показать
-  const post = posts[0]; // в списке всего один пост
+  const post = posts.find((p) => p._id === id); // в списке всего один пост
 
   useEffect(() => {
     let cancelled = false;
     api
       .get(`/posts/${id}`)
-      .then(({ data }) => !cancelled && setPosts([data]))
+      .then(({ data }) => !cancelled && dispatch(setPosts([data])))
       .catch((err) => !cancelled && setError(err));
     return () => {
       cancelled = true;
     };
-  }, [id, setPosts]);
+  }, [id, dispatch]);
+
+  useEffect(() => () => dispatch(clearPosts()), [dispatch]);
 
   if (error && isNotFound(error)) return <NotFound />;
   if (error) return <p className={styles.status}>{getErrorMessage(error)}</p>;
@@ -39,9 +48,7 @@ function PostPageContent({ id }) {
       <div className={styles.box}>
         <PostView
           post={post}
-          onLike={toggleLike}
-          onFollow={toggleFollow}
-          onUpdate={updatePost}
+          onFollow={(author) => dispatch(toggleFollow(author))}
           onDelete={() => navigate(`/profile/${post.author._id}`, { replace: true })}
         />
       </div>

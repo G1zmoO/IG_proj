@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { useDispatch, useSelector } from 'react-redux';
+import { logout, selectUser } from '../../store/authSlice';
 import { NAV_ITEMS } from '../Layout/navItems';
 import { LogoutIcon } from '../icons/Icons';
 import Avatar from '../Avatar/Avatar';
@@ -20,7 +21,8 @@ function BadgeIcon({ icon: Icon, active, count }) {
 // badges — красные счётчики на пунктах, например { notifications: 3, messages: 1 },
 // onAction — что делать при клике на пункт-кнопку (открыть панель или окно)
 export default function Sidebar({ activePanel, onAction, badges = {} }) {
-  const { user, logout } = useAuth();
+  const user = useSelector(selectUser);
+  const dispatch = useDispatch();
 
   // Пока открыта панель, подсвечиваем её пункт, а не текущую страницу (как в Instagram)
   const linkClass = ({ isActive }) =>
@@ -77,7 +79,7 @@ export default function Sidebar({ activePanel, onAction, badges = {} }) {
         </ul>
 
         {/* В макете выхода нет — добавили внизу меню */}
-        <button type="button" className={`${styles.item} ${styles.logout}`} onClick={logout}>
+        <button type="button" className={`${styles.item} ${styles.logout}`} onClick={() => dispatch(logout())}>
           <LogoutIcon />
           <span className={styles.label}>Log out</span>
         </button>

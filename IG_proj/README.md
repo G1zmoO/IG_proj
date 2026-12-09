@@ -5,7 +5,7 @@ A mini Instagram clone: users sign up, publish photo posts, like and comment, fo
 ## Stack
 
 - **Backend:** Node.js, Express, MongoDB + Mongoose, JWT, bcrypt, multer, Socket.io
-- **Frontend:** React (Vite), React Router, axios, Socket.io client, CSS Modules
+- **Frontend:** React (Vite), Redux Toolkit, React Router, axios, Socket.io client, CSS Modules
 
 ## Backend: getting started
 
@@ -74,8 +74,9 @@ frontend/src/
 ├── api/          # axios instance: base URL, token interceptor, 401 handling
 ├── assets/       # logo
 ├── components/   # reusable components: Layout, Sidebar, Footer, Modal, Avatar, icons...
-├── context/      # AuthContext: current user; SocketContext: Socket.io connection, who is online
-├── hooks/        # custom hooks: posts, notifications, conversations, image upload...
+├── context/      # SocketContext: Socket.io connection; turns socket events into Redux actions
+├── hooks/        # custom hooks: notifications panel, image upload, Escape key
+├── store/        # Redux store and slices: auth, posts, notifications, chat
 ├── pages/        # one component per page
 ├── utils/        # dates, number format, validation
 ├── App.jsx       # routes

@@ -20,7 +20,7 @@ api.interceptors.request.use((config) => {
 });
 
 // Что делать, если сервер ответил 401 (токен истёк или неверный).
-// Функцию сюда передаёт AuthContext — он знает, как разлогинить пользователя
+// Функцию сюда передаёт store (src/store/index.js) — он знает, как разлогинить пользователя
 let onUnauthorized = null;
 export const setUnauthorizedHandler = (handler) => {
   onUnauthorized = handler;

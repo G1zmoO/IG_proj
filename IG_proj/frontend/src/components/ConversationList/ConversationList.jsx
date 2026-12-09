@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import { useIsOnline } from '../../context/SocketContext';
+import { useSelector } from 'react-redux';
+import { selectUser } from '../../store/authSlice';
+import { selectIsOnline } from '../../store/chatSlice';
 import { timeAgo } from '../../utils/date';
 import Avatar from '../Avatar/Avatar';
 import styles from './ConversationList.module.css';
 
 // Левая колонка страницы Messages
 export default function ConversationList({ conversations, error, openUserId }) {
-  const { user } = useAuth();
+  const user = useSelector(selectUser);
 
   return (
     <>
@@ -23,7 +24,7 @@ export default function ConversationList({ conversations, error, openUserId }) {
 
 function ConversationRow({ conversation, isOpen }) {
   const { user, lastMessage, unreadCount } = conversation;
-  const isOnline = useIsOnline(user._id);
+  const isOnline = useSelector(selectIsOnline(user._id));
   const isMine = lastMessage.sender !== user._id;
 
   return (

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import api, { getErrorMessage } from '../api/axios';
-import { useAuth } from '../context/AuthContext';
+import { useDispatch } from 'react-redux';
+import { login } from '../store/authSlice';
 import FormInput from '../components/FormInput/FormInput';
 import Button from '../components/Button/Button';
 import OrDivider from '../components/OrDivider/OrDivider';
@@ -11,7 +12,7 @@ import styles from './Auth.module.css';
 
 // Страница входа по макету "Log in"
 export default function Login() {
-  const { login } = useAuth();
+  const dispatch = useDispatch();
   // Управляемые поля: значение хранится в состоянии React, input только показывает его
   const [form, setForm] = useState({ login: '', password: '' });
   const [error, setError] = useState('');
@@ -28,9 +29,9 @@ export default function Login() {
     setLoading(true);
     try {
       const { data } = await api.post('/auth/login', form);
-      // После login() пользователь появится в контексте, и PublicOnlyRoute
+      // После login() пользователь появится в store, и PublicOnlyRoute
       // сам перенаправит на главную (или туда, куда человек шёл до входа)
-      login(data.token, data.user);
+      dispatch(login(data.token, data.user));
     } catch (err) {
       setError(getErrorMessage(err));
       setLoading(false);

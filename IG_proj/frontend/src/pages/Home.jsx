@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import api, { getErrorMessage } from '../api/axios';
-import usePosts from '../hooks/usePosts';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+  appendPosts,
+  clearPosts,
+  removePost,
+  selectPosts,
+  toggleFollow,
+  toggleLike,
+} from '../store/postsSlice';
 import PostCard from '../components/PostCard/PostCard';
 import PostModal from '../components/PostModal/PostModal';
 import styles from './Home.module.css';
@@ -9,7 +17,8 @@ const PAGE_SIZE = 6;
 
 // Лента (макет Main): посты в две колонки, следующие подгружаются при прокрутке
 export default function Home() {
-  const { posts, appendPosts, updatePost, removePost, toggleLike, toggleFollow } = usePosts();
+  const dispatch = useDispatch();
+  const posts = useSelector(selectPosts); // посты берём из Redux store
   const [page, setPage] = useState(1);
   const [attempt, setAttempt] = useState(0); // растёт при нажатии Try again
   const [loading, setLoading] = useState(true);
@@ -28,7 +37,7 @@ export default function Home() {
       .get('/posts', { params: { page, limit: PAGE_SIZE } })
       .then(({ data }) => {
         if (cancelled) return;
-        appendPosts(data.posts);
+        dispatch(appendPosts(data.posts));
         setHasMore(page < data.totalPages);
       })
       .catch((err) => {
@@ -41,7 +50,10 @@ export default function Home() {
     return () => {
       cancelled = true;
     };
-  }, [page, attempt, appendPosts]);
+  }, [page, attempt, dispatch]);
+
+  // Ушли со страницы — очищаем список, чтобы следующая страница не увидела чужие посты
+  useEffect(() => () => dispatch(clearPosts()), [dispatch]);
 
   // Бесконечная прокрутка: внизу ленты стоит невидимый блок-"маячок".
   // Когда он приближается к экрану, браузер сообщает об этом, и мы просим следующую страницу
@@ -67,6 +79,8 @@ export default function Home() {
   };
 
   const closeModal = useCallback(() => setOpenId(null), []);
+  const like = (post) => dispatch(toggleLike(post));
+  const follow = (author) => dispatch(toggleFollow(author));
   const openPost = posts.find((p) => p._id === openId);
 
   return (
@@ -77,8 +91,8 @@ export default function Home() {
             key={post._id}
             post={post}
             onOpen={setOpenId}
-            onLike={toggleLike}
-            onFollow={toggleFollow}
+            onLike={like}
+            onFollow={follow}
           />
         ))}
       </div>
@@ -124,10 +138,8 @@ export default function Home() {
         <PostModal
           post={openPost}
           onClose={closeModal}
-          onLike={toggleLike}
-          onFollow={toggleFollow}
-          onUpdate={updatePost}
-          onDelete={removePost}
+          onFollow={follow}
+          onDelete={(postId) => dispatch(removePost(postId))}
         />
       )}
     </div>

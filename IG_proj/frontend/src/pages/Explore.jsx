@@ -1,12 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../api/axios';
-import usePosts from '../hooks/usePosts';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+  clearPosts,
+  removePost,
+  selectPosts,
+  setPosts,
+  toggleFollow,
+} from '../store/postsSlice';
 import PostModal from '../components/PostModal/PostModal';
 import styles from './Explore.module.css';
 
 // Explore (макет Interest): случайные посты, каждый раз новые
 export default function Explore() {
-  const { posts, appendPosts, updatePost, removePost, toggleLike, toggleFollow } = usePosts();
+  const dispatch = useDispatch();
+  const posts = useSelector(selectPosts);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [openId, setOpenId] = useState(null);
@@ -15,13 +23,16 @@ export default function Explore() {
     let cancelled = false;
     api
       .get('/posts/explore', { params: { limit: 20 } })
-      .then(({ data }) => !cancelled && appendPosts(data))
+      .then(({ data }) => !cancelled && dispatch(setPosts(data)))
       .catch((err) => !cancelled && setError(getErrorMessage(err)))
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
     };
-  }, [appendPosts]);
+  }, [dispatch]);
+
+  // Ушли со страницы — очищаем список
+  useEffect(() => () => dispatch(clearPosts()), [dispatch]);
 
   const closeModal = useCallback(() => setOpenId(null), []);
   const openPost = posts.find((p) => p._id === openId);
@@ -44,10 +55,8 @@ export default function Explore() {
         <PostModal
           post={openPost}
           onClose={closeModal}
-          onLike={toggleLike}
-          onFollow={toggleFollow}
-          onUpdate={updatePost}
-          onDelete={removePost}
+          onFollow={(author) => dispatch(toggleFollow(author))}
+          onDelete={(postId) => dispatch(removePost(postId))}
         />
       )}
     </div>

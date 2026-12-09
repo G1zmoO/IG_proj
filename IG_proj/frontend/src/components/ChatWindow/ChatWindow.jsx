@@ -1,8 +1,10 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api, { getErrorMessage, isNotFound } from '../../api/axios';
-import { useAuth } from '../../context/AuthContext';
-import { useIsOnline, useSocket } from '../../context/SocketContext';
+import { useSelector } from 'react-redux';
+import { selectUser } from '../../store/authSlice';
+import { useSocket } from '../../context/SocketContext';
+import { selectIsOnline } from '../../store/chatSlice';
 import { formatDateTime } from '../../utils/date';
 import Avatar from '../Avatar/Avatar';
 import CommentForm from '../CommentForm/CommentForm';
@@ -25,9 +27,9 @@ const merge = (a, b) =>
 
 // Переписка с одним пользователем (правая часть макета Messages)
 export default function ChatWindow({ userId, onRead }) {
-  const { user: me } = useAuth();
+  const me = useSelector(selectUser);
   const socket = useSocket();
-  const isOnline = useIsOnline(userId);
+  const isOnline = useSelector(selectIsOnline(userId));
   const [other, setOther] = useState(null); // собеседник
   const [messages, setMessages] = useState([]); // старые сверху
   const [hasMore, setHasMore] = useState(false);

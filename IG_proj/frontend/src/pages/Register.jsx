@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import api, { getErrorMessage } from '../api/axios';
-import { useAuth } from '../context/AuthContext';
+import { useDispatch } from 'react-redux';
+import { login } from '../store/authSlice';
 import FormInput from '../components/FormInput/FormInput';
 import Button from '../components/Button/Button';
 import logo from '../assets/logo.png';
@@ -26,7 +27,7 @@ const VALIDATORS = {
 
 // Страница регистрации по макетам "Sign up" и "Sign up - error"
 export default function Register() {
-  const { login } = useAuth();
+  const dispatch = useDispatch();
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({}); // { username: 'This username is already taken.' }
   const [loading, setLoading] = useState(false);
@@ -68,7 +69,7 @@ export default function Register() {
         username: form.username.trim(),
       });
       // Сервер сразу выдаёт токен — пользователь залогинен и попадает на главную
-      login(data.token, data.user);
+      dispatch(login(data.token, data.user));
     } catch (err) {
       // 3. Ошибку сервера ("This username is already taken.") показываем под нужным полем
       const message = getErrorMessage(err);

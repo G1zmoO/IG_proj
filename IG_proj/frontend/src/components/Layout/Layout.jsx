@@ -5,18 +5,20 @@ import Footer from '../Footer/Footer';
 import SidePanel from '../SidePanel/SidePanel';
 import SearchPanel from '../SearchPanel/SearchPanel';
 import NotificationsPanel from '../NotificationsPanel/NotificationsPanel';
-import useConversations from '../../hooks/useConversations';
 import useNotifications from '../../hooks/useNotifications';
 import PostForm from '../PostForm/PostForm';
-import { useAuth } from '../../context/AuthContext';
+import { useDispatch, useSelector } from 'react-redux';
+import { chatOpened, selectUnreadChats } from '../../store/chatSlice';
+import { selectUser } from '../../store/authSlice';
 import styles from './Layout.module.css';
 
 // Общий каркас всех внутренних страниц: меню слева, страница справа, футер снизу.
 // Сама страница подставляется на место <Outlet />
 export default function Layout() {
   const location = useLocation();
+  const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const user = useSelector(selectUser);
   const [refreshKey, setRefreshKey] = useState(0);
   // Запоминаем, на какой странице открыли панель: при переходе на другую страницу
   // панель закрывается сама (activePanel вычисляется, а не хранится отдельно)
@@ -25,8 +27,14 @@ export default function Layout() {
   const activePanel = panel.path === location.pathname ? panel.name : null;
   const { notifications, unreadCount, error } = useNotifications(activePanel === 'notifications');
 
-  // С кем открыта переписка: id из адреса /messages/:userId (или undefined)
-  const chat = useConversations(useMatch('/messages/:userId')?.params.userId);
+  const unreadChats = useSelector(selectUnreadChats);
+
+  // С кем открыта переписка: id из адреса /messages/:userId (или undefined).
+  // Сообщаем store, чтобы новые сообщения от этого человека не считались непрочитанными
+  const openChatId = useMatch('/messages/:userId')?.params.userId;
+  useEffect(() => {
+    dispatch(chatOpened(openChatId));
+  }, [openChatId, dispatch]);
 
   // Новая страница открывается с начала, а не с той прокрутки, что была на прошлой
   useEffect(() => {
@@ -61,12 +69,11 @@ export default function Layout() {
         <Sidebar
           activePanel={activePanel}
           onAction={handleAction}
-          badges={{ notifications: unreadCount, messages: chat.unreadChats }}
+          badges={{ notifications: unreadCount, messages: unreadChats }}
         />
         <main className={styles.content}>
           <Fragment key={refreshKey}>
-            {/* context — данные для страниц, они берут их через useOutletContext() */}
-            <Outlet context={chat} />
+            <Outlet />
           </Fragment>
         </main>
       </div>
