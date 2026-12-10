@@ -10,7 +10,7 @@ const notificationSchema = new mongoose.Schema(
       required: true,
     },
     sender: {
-      type: mongoose.Schema.Types.ObjectId, // кто совершил действие
+      type: mongoose.Schema.Types.ObjectId, // кто это сделал
       ref: 'User',
       required: true,
     },
@@ -20,7 +20,7 @@ const notificationSchema = new mongoose.Schema(
       required: true,
     },
     post: {
-      type: mongoose.Schema.Types.ObjectId, // для лайка и комментария: к какому посту
+      type: mongoose.Schema.Types.ObjectId, // для лайка и комментария: какой пост
       ref: 'Post',
     },
     comment: {
@@ -35,7 +35,7 @@ const notificationSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Главный запрос — "мои уведомления, новые сверху", индекс именно под него
+// Самый частый запрос — "мои уведомления, новые сверху", индекс под него
 notificationSchema.index({ recipient: 1, createdAt: -1 });
 
 module.exports = mongoose.model('Notification', notificationSchema);

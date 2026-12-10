@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/userModel');
 
-// Защищает маршрут: пропускает дальше только запросы с валидным JWT.
+// Пускает дальше только запросы с правильным JWT.
 // Токен приходит в заголовке:  Authorization: Bearer <token>
 const protect = async (req, res, next) => {
   try {
@@ -13,16 +13,16 @@ const protect = async (req, res, next) => {
 
     const token = authHeader.split(' ')[1];
 
-    // Проверяем подпись и срок жизни. Если токен поддельный или истёк — будет ошибка
+    // Проверяем подпись и срок. Токен поддельный или истёк — будет ошибка
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // Токен верный, но пользователь мог быть удалён — проверяем, что он есть в базе
+    // Токен верный, но пользователя могли удалить — проверяем, что он есть в базе
     const user = await User.findById(decoded.id).select('-password');
     if (!user) {
       return res.status(401).json({ message: 'Not authorized, user not found' });
     }
 
-    req.user = user; // теперь контроллеры знают, кто делает запрос
+    req.user = user; // дальше в коде знаем, кто сделал запрос
     next();
   } catch (error) {
     const message =

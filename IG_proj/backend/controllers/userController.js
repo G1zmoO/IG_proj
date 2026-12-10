@@ -3,8 +3,8 @@ const Post = require('../models/postModel');
 const Follow = require('../models/followModel');
 const { fileToBase64 } = require('../middlewares/uploadMiddleware');
 
-// Добавляет к профилю счётчики, которые показываются в шапке профиля:
-// "129 posts  9 993 followers  59 following", и признак "подписан ли я на него"
+// Добавляет к профилю цифры для шапки профиля
+// ("129 posts  9 993 followers  59 following") и подписан ли я на него
 const withProfileStats = async (user, currentUserId) => {
   const [postsCount, followersCount, followingCount, isFollowing] = await Promise.all([
     Post.countDocuments({ author: user._id }),
@@ -31,19 +31,19 @@ const getMe = async (req, res, next) => {
   }
 };
 
-// Экранируем спецсимволы, чтобы ввод пользователя искался как обычный текст.
-// Без этого запрос "a.b" нашёл бы и "axb", а "(" сломал бы регулярное выражение
+// Экранируем спецсимволы, чтобы текст искался как есть.
+// Иначе "a.b" нашёл бы и "axb", а "(" сломал бы регулярное выражение
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// GET /api/users/search?q=текст — поиск пользователей по username или полному имени
+// GET /api/users/search?q=текст — поиск по username или полному имени
 const searchUsers = async (req, res, next) => {
   try {
     const query = typeof req.query.q === 'string' ? req.query.q.trim() : '';
     if (!query) {
-      return res.json([]); // пустая строка поиска — пустой результат
+      return res.json([]); // пустой поиск — пустой результат
     }
 
-    // 'i' — без учёта регистра; ищем совпадение в любом месте строки
+    // 'i' — без учёта регистра, совпадение в любом месте строки
     const regex = new RegExp(escapeRegex(query), 'i');
 
     const users = await User.find({ $or: [{ username: regex }, { fullName: regex }] })
@@ -57,11 +57,11 @@ const searchUsers = async (req, res, next) => {
   }
 };
 
-// GET /api/users/:id — профиль любого пользователя по id
-// (формат id уже проверил middleware validateObjectId)
+// GET /api/users/:id — профиль любого пользователя
+// (что id правильный, уже проверил validateObjectId)
 const getUserProfile = async (req, res, next) => {
   try {
-    // .select('-password') — не отдаём пароль на клиент
+    // .select('-password') — пароль клиенту не отдаём
     const user = await User.findById(req.params.id).select('-password');
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
@@ -74,17 +74,17 @@ const getUserProfile = async (req, res, next) => {
 };
 
 // PUT /api/users/me — редактирование своего профиля
-// Принимает multipart/form-data: текстовые поля + необязательный файл "avatar".
-// Что пришедшие поля — строки, уже проверил validateBody в маршруте
+// Приходит multipart/form-data: текстовые поля + аватарка (необязательно).
+// Что поля — строки, уже проверил validateBody
 const updateProfile = async (req, res, next) => {
   try {
     const { username, fullName, bio, website } = req.body || {};
     const updates = {};
 
-    // Меняем только те поля, которые пришли в запросе
+    // Меняем только те поля, которые пришли
     if (username !== undefined) {
       const newUsername = username.trim().toLowerCase();
-      // Username должен оставаться уникальным (кроме самого себя)
+      // Username должен быть уникальным (себя не считаем)
       const taken = await User.findOne({ username: newUsername, _id: { $ne: req.user._id } });
       if (taken) {
         return res.status(409).json({ message: 'This username is already taken.' });

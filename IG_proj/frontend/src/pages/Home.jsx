@@ -15,23 +15,23 @@ import styles from './Home.module.css';
 
 const PAGE_SIZE = 6;
 
-// Лента (макет Main): посты в две колонки, следующие подгружаются при прокрутке
+// Лента (макет Main): посты в две колонки, новые подгружаются при прокрутке
 export default function Home() {
   const dispatch = useDispatch();
   const posts = useSelector(selectPosts); // посты берём из Redux store
   const [page, setPage] = useState(1);
-  const [attempt, setAttempt] = useState(0); // растёт при нажатии Try again
+  const [attempt, setAttempt] = useState(0); // растёт, когда жмут Try again
   const [loading, setLoading] = useState(true);
   const [hasMore, setHasMore] = useState(true);
   const [error, setError] = useState('');
-  // Храним только id открытого поста, а сам пост берём из списка —
-  // тогда лайк в окне сразу виден и в ленте, и наоборот
+  // Храним только id поста, сам пост берём из списка,
+  // чтобы лайк в окне и в ленте был одинаковый
   const [openId, setOpenId] = useState(null);
   const sentinelRef = useRef(null);
 
-  // Загрузка страницы ленты: при первом показе и каждый раз, когда изменился page
+  // Грузим страницу ленты: при первом показе и каждый раз, когда изменился page
   useEffect(() => {
-    let cancelled = false; // ушли со страницы до ответа сервера — ответ не нужен
+    let cancelled = false; // ушли со страницы до ответа — ответ уже не нужен
 
     api
       .get('/posts', { params: { page, limit: PAGE_SIZE } })
@@ -56,7 +56,7 @@ export default function Home() {
   useEffect(() => () => dispatch(clearPosts()), [dispatch]);
 
   // Бесконечная прокрутка: внизу ленты стоит невидимый блок-"маячок".
-  // Когда он приближается к экрану, браузер сообщает об этом, и мы просим следующую страницу
+  // Когда он подходит к экрану, браузер сообщает об этом, и мы грузим следующую страницу
   useEffect(() => {
     if (loading || !hasMore || error) return;
 

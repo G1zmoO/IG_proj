@@ -4,8 +4,8 @@ const { createNotification, removeNotifications } = require('./notificationContr
 
 const AUTHOR_FIELDS = 'username fullName avatar';
 
-// Вместо массива likes клиенту отдаём то, что нужно для показа:
-// сколько всего лайков и лайкнул ли текущий пользователь
+// Вместо массива likes отдаём клиенту только нужное:
+// сколько лайков и лайкнул ли комментарий текущий пользователь
 const toClient = (comment, userId) => {
   const { likes, ...data } = comment.toJSON();
   return {
@@ -15,7 +15,7 @@ const toClient = (comment, userId) => {
   };
 };
 
-// GET /api/comments/post/:postId — все комментарии к посту, старые сверху (как в Instagram)
+// GET /api/comments/post/:postId — комментарии к посту, старые сверху (как в Instagram)
 const getPostComments = async (req, res, next) => {
   try {
     const { postId } = req.params;
@@ -39,7 +39,7 @@ const getPostComments = async (req, res, next) => {
 const addComment = async (req, res, next) => {
   try {
     const { postId } = req.params;
-    const { text } = req.body; // что это непустая строка, проверил validateBody
+    const { text } = req.body; // что текст не пустой, проверил validateBody
 
     // Автор поста нужен, чтобы отправить ему уведомление
     const post = await Post.findById(postId).select('author');
@@ -65,7 +65,7 @@ const addComment = async (req, res, next) => {
 };
 
 // DELETE /api/comments/:id — удалить комментарий.
-// Может автор комментария или автор поста (как в Instagram)
+// Удалить может автор комментария или автор поста (как в Instagram)
 const deleteComment = async (req, res, next) => {
   try {
     const comment = await Comment.findById(req.params.id);
@@ -82,8 +82,8 @@ const deleteComment = async (req, res, next) => {
       return res.status(403).json({ message: 'You cannot delete this comment' });
     }
 
-    // Уменьшаем счётчик, только если комментарий действительно удалили сейчас:
-    // при двух одновременных запросах на удаление второй уже ничего не удалит
+    // Уменьшаем счётчик, только если комментарий удалили именно сейчас:
+    // если пришло два запроса на удаление сразу, второй уже ничего не удалит
     const { deletedCount } = await Comment.deleteOne({ _id: comment._id });
     if (deletedCount === 1) {
       await Post.updateOne({ _id: comment.post }, { $inc: { commentsCount: -1 } });

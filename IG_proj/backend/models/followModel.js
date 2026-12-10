@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-// Одна подписка = запись "follower подписан на following"
+// Одна подписка = одна запись "follower подписан на following"
 const followSchema = new mongoose.Schema(
   {
     follower: {
@@ -18,8 +18,8 @@ const followSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Подписаться на одного и того же пользователя можно только один раз.
-// Этот же индекс ускоряет поиск "на кого подписан пользователь" (по полю follower)
+// Подписаться на одного человека можно только один раз.
+// Этот же индекс ускоряет поиск "на кого подписан пользователь"
 followSchema.index({ follower: 1, following: 1 }, { unique: true });
 
 module.exports = mongoose.model('Follow', followSchema);

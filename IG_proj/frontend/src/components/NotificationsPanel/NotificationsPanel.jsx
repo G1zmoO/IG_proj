@@ -34,7 +34,7 @@ export default function NotificationsPanel({ notifications, error, onClose }) {
 
 function NotificationRow({ notification, onClick }) {
   const { sender, post, type, createdAt } = notification;
-  // Лайк, комментарий и новый пост ведут на пост, подписка — в профиль подписчика
+  // Лайк, комментарий и новый пост ведут на пост, подписка — в профиль
   const to = post ? `/post/${post._id}` : `/profile/${sender._id}`;
 
   return (

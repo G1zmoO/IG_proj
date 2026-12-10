@@ -1,6 +1,6 @@
 // Проверки полей на клиенте — те же правила, что в схеме User на сервере.
 // Это не замена проверке на сервере (её можно обойти), а удобство:
-// пользователь сразу видит ошибку, не дожидаясь ответа
+// человек сразу видит ошибку, не дожидаясь ответа
 const EMAIL_RE = /^\S+@\S+\.\S+$/;
 const USERNAME_RE = /^[a-zA-Z0-9._]+$/;
 
@@ -31,8 +31,8 @@ export const validatePassword = (value) => {
   return '';
 };
 
-// Сервер возвращает одно сообщение ("This username is already taken.").
-// Определяем по тексту, под каким полем его показать; если не поняли — общая ошибка
+// Сервер присылает одно сообщение ("This username is already taken.").
+// По тексту понимаем, под каким полем его показать; не поняли — общая ошибка
 export const fieldFromServerMessage = (message = '') => {
   const text = message.toLowerCase();
   if (text.includes('email')) return 'email';

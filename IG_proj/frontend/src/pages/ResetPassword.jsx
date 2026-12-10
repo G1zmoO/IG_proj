@@ -36,7 +36,7 @@ export default function ResetPassword() {
       </p>
 
       {message ? (
-        // После отправки форму заменяем сообщением от сервера
+        // После отправки вместо формы показываем ответ сервера
         <p className={styles.success} role="status">
           {message}
         </p>

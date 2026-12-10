@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-// Личное сообщение в чате: кто отправил, кому, текст и время (createdAt из timestamps)
+// Сообщение в чате: кто отправил, кому, текст и время (createdAt из timestamps)
 const messageSchema = new mongoose.Schema(
   {
     sender: {
@@ -27,9 +27,9 @@ const messageSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Главный запрос — переписка двух людей по времени. Индекс под него
+// Самый частый запрос — переписка двух людей по времени, индекс под него
 messageSchema.index({ sender: 1, recipient: 1, createdAt: -1 });
-// Для подсчёта непрочитанных: "мне, не прочитано"
+// Для подсчёта непрочитанных: "мне и не прочитано"
 messageSchema.index({ recipient: 1, read: 1 });
 
 module.exports = mongoose.model('Message', messageSchema);

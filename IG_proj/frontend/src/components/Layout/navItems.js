@@ -8,8 +8,8 @@ import {
 } from '../icons/Icons';
 
 // Пункты меню в одном месте: их показывают и Sidebar, и Footer.
-//   to     — пункт-ссылка на страницу
-//   action — пункт-кнопка: открывает панель (поиск, уведомления) или окно создания поста
+//   to     — ссылка на страницу
+//   action — кнопка: открывает панель (поиск, уведомления) или окно нового поста
 export const NAV_ITEMS = [
   { label: 'Home', to: '/', icon: HomeIcon },
   { label: 'Search', action: 'search', icon: SearchIcon },

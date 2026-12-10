@@ -35,7 +35,7 @@ function ProfileContent({ id }) {
   const dispatch = useDispatch();
   const posts = useSelector(selectPosts);
   const [profile, setProfile] = useState(null);
-  const [error, setError] = useState(null); // ошибка загрузки целиком: по ней выбираем, что показать
+  const [error, setError] = useState(null); // ошибка загрузки: по ней решаем, что показать
   const [openId, setOpenId] = useState(null); // открытый пост
   const [list, setList] = useState(null); // открытый список: 'followers' / 'following'
   const [bioOpen, setBioOpen] = useState(false);
@@ -44,7 +44,7 @@ function ProfileContent({ id }) {
 
   useEffect(() => {
     let cancelled = false;
-    // Promise.all: оба запроса идут одновременно, а не друг за другом
+    // Promise.all: оба запроса идут одновременно, а не по очереди
     Promise.all([api.get(`/users/${id}`), api.get(`/posts/user/${id}`)])
       .then(([userRes, postsRes]) => {
         if (cancelled) return;

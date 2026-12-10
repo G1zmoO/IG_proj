@@ -13,9 +13,9 @@ import {
 } from '../store/chatSlice';
 
 // Одно подключение Socket.io на всё приложение: для уведомлений и чата.
-// Сам объект сокета хранится в контексте, а не в Redux: в store кладут только
-// простые данные (объекты, массивы, строки), а сокет — "живое" соединение с методами.
-// Данные, которые приходят по сокету, наоборот, отправляем в store через dispatch
+// Сам сокет лежит в контексте, а не в Redux: в store кладут только простые данные
+// (объекты, массивы, строки), а сокет — "живое" соединение с методами.
+// А вот данные, которые приходят по сокету, отправляем в store через dispatch
 const SocketContext = createContext(null);
 
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
@@ -34,23 +34,23 @@ export function SocketProvider({ children }) {
     let requests = [];
 
     // connect срабатывает при первом подключении и после каждого переподключения:
-    // загружаем уведомления и диалоги (заодно то, что пропустили, пока связи не было)
+    // грузим уведомления и диалоги (заодно то, что пропустили без связи)
     newSocket.on('connect', () => {
-      setSocket(newSocket); // отдаём компонентам, только когда связь установлена
+      setSocket(newSocket); // отдаём компонентам, только когда связь есть
       requests = [dispatch(fetchNotifications()), dispatch(fetchConversations())];
     });
 
     // События сервера → actions Redux
     newSocket.on('newNotification', (n) => dispatch(notificationReceived(n)));
     newSocket.on('receiveMessage', (message) => dispatch(messageReceived({ message, myId: userId })));
-    // Кто онлайн: сначала приходит весь список, потом — только изменения
+    // Кто онлайн: сначала приходит весь список, потом только изменения
     newSocket.on('onlineUsers', (ids) => dispatch(onlineUsersReceived(ids)));
     newSocket.on('userOnline', (id) => dispatch(userOnline(id)));
     newSocket.on('userOffline', (id) => dispatch(userOffline(id)));
     newSocket.on('disconnect', () => dispatch(onlineUsersReceived([])));
 
     return () => {
-      requests.forEach((request) => request.abort()); // ответы для старого подключения не нужны
+      requests.forEach((request) => request.abort()); // ответы для старого подключения уже не нужны
       newSocket.off(); // снимаем все обработчики
       newSocket.disconnect();
       setSocket(null);
@@ -61,6 +61,6 @@ export function SocketProvider({ children }) {
   return <SocketContext.Provider value={socket}>{children}</SocketContext.Provider>;
 }
 
-// Хук для компонентов: const socket = useSocket(); — подключение (null, пока его нет)
+// Хук для компонентов: const socket = useSocket(); (null, пока нет связи)
 // eslint-disable-next-line react/only-export-components
 export const useSocket = () => useContext(SocketContext);

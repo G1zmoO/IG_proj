@@ -1,7 +1,7 @@
 import styles from './Button.module.css';
 
-// Синяя кнопка из макета. loading — пока идёт запрос: кнопка неактивна
-// и показывает "...", чтобы форму нельзя было отправить дважды
+// Синяя кнопка из макета. loading — идёт запрос: кнопка неактивна
+// и показывает "...", чтобы форму не отправили дважды
 export default function Button({ children, loading = false, disabled, className = '', ...props }) {
   return (
     <button

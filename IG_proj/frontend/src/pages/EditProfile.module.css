@@ -54,7 +54,7 @@
   outline: 2px solid var(--color-text);
 }
 
-/* Стандартное поле файла прячем, кнопкой служит label */
+/* Обычное поле выбора файла прячем, кнопкой работает label */
 .photo input {
   position: absolute;
   opacity: 0;

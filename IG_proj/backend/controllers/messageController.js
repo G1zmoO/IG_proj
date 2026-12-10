@@ -5,18 +5,18 @@ const { createError } = require('../middlewares/errorMiddleware');
 
 const USER_FIELDS = 'username fullName avatar';
 
-// Комната Socket.io для каждого пользователя называется его id.
-// Отправляем событие сразу обоим участникам: получатель видит новое сообщение,
-// а у отправителя оно появляется во всех его открытых вкладках
+// Комната Socket.io каждого пользователя называется его id.
+// Шлём событие сразу обоим: получатель видит новое сообщение,
+// а у отправителя оно появляется во всех его вкладках
 const roomsOf = (message) => [message.sender._id.toString(), message.recipient._id.toString()];
 
 // ---------- Общая функция для REST и сокета ----------
 
-// Проверяет данные, сохраняет сообщение в базу и возвращает его с данными пользователей.
-// Ничего не знает про req/res, поэтому её вызывает и контроллер (POST), и сокет (sendMessage).
-// Ошибки бросает через createError — каждый вызывающий сам решает, как их отдать
+// Проверяет данные, сохраняет сообщение и возвращает его вместе с пользователями.
+// Не знает про req/res, поэтому её вызывают и контроллер (POST), и сокет (sendMessage).
+// Ошибки бросает через createError, а вызывающий сам решает, как их отдать
 const createMessage = async (senderId, recipientId, text) => {
-  // Из сокета может прийти что угодно, поэтому проверяем всё сами
+  // Из сокета может прийти что угодно, поэтому всё проверяем сами
   if (typeof recipientId !== 'string' || !mongoose.isValidObjectId(recipientId)) {
     throw createError(400, 'Invalid recipient id');
   }
@@ -42,19 +42,19 @@ const createMessage = async (senderId, recipientId, text) => {
 
 // ---------- Обработчики маршрутов ----------
 
-// GET /api/messages/conversations — список диалогов (левая колонка в макете Messages):
+// GET /api/messages/conversations — список диалогов (левая колонка в Messages):
 // собеседник, последнее сообщение и сколько непрочитанных
 const getConversations = async (req, res, next) => {
   try {
     const me = req.user._id;
 
-    // Агрегация — "конвейер" обработки документов прямо в MongoDB
+    // Агрегация — цепочка шагов, которую MongoDB выполняет сама
     const conversations = await Message.aggregate([
-      // 1. Все мои сообщения: отправленные и полученные
+      // 1. Все мои сообщения: и отправленные, и полученные
       { $match: { $or: [{ sender: me }, { recipient: me }] } },
       // 2. Новые сверху, чтобы на шаге 3 первым в группе было последнее сообщение
       { $sort: { createdAt: -1 } },
-      // 3. Группируем по собеседнику: если отправитель я — собеседник получатель, и наоборот
+      // 3. Группируем по собеседнику: если отправил я — собеседник получатель, и наоборот
       {
         $group: {
           _id: { $cond: [{ $eq: ['$sender', me] }, '$recipient', '$sender'] },
@@ -66,9 +66,9 @@ const getConversations = async (req, res, next) => {
           },
         },
       },
-      // 4. Диалог с самым свежим сообщением — первым
+      // 4. Диалог с самым свежим сообщением — первый
       { $sort: { 'lastMessage.createdAt': -1 } },
-      // 5. Подтягиваем данные собеседника (аналог populate в агрегации)
+      // 5. Подтягиваем данные собеседника (как populate, только в агрегации)
       {
         $lookup: {
           from: 'users',
@@ -78,7 +78,7 @@ const getConversations = async (req, res, next) => {
           pipeline: [{ $project: { username: 1, fullName: 1, avatar: 1 } }],
         },
       },
-      { $unwind: '$user' }, // массив из одного пользователя → объект
+      { $unwind: '$user' }, // массив из одного пользователя → просто объект
       {
         $project: {
           _id: 0,
@@ -95,9 +95,9 @@ const getConversations = async (req, res, next) => {
   }
 };
 
-// GET /api/messages/:userId?limit=50&before=<дата> — история переписки с пользователем.
-// Отдаём последние limit сообщений (старые сверху). Чтобы подгрузить более ранние,
-// клиент передаёт before = createdAt самого старого сообщения, которое у него уже есть
+// GET /api/messages/:userId?limit=50&before=<дата> — переписка с пользователем.
+// Отдаём последние limit сообщений (старые сверху). Чтобы получить более ранние,
+// клиент присылает before — время самого старого сообщения, которое у него уже есть
 const getMessages = async (req, res, next) => {
   try {
     const me = req.user._id;
@@ -124,7 +124,7 @@ const getMessages = async (req, res, next) => {
       filter.createdAt = { $lt: before };
     }
 
-    // Берём последние limit (сортировка "новые сверху"), потом разворачиваем для чата
+    // Берём последние limit (новые сверху), потом переворачиваем для чата
     const messages = await Message.find(filter).sort({ createdAt: -1 }).limit(limit);
 
     res.json(messages.reverse());
@@ -134,13 +134,13 @@ const getMessages = async (req, res, next) => {
 };
 
 // POST /api/messages/:userId — отправить сообщение через REST. Тело: { text }
-// Основной путь в чате — событие сокета sendMessage, а этот маршрут удобен для Postman
-// и как запасной вариант, если сокет не подключён
+// В чате обычно используется сокет (sendMessage), а этот маршрут — для Postman
+// и на случай, если сокет не подключён
 const sendMessage = async (req, res, next) => {
   try {
     const message = await createMessage(req.user._id, req.params.userId, req.body.text);
 
-    // req.io положил в запрос middleware в server.js — так контроллер может слать события
+    // req.io добавил middleware в server.js, через него контроллер шлёт события
     req.io.to(roomsOf(message)).emit('receiveMessage', message);
 
     res.status(201).json(message);
@@ -159,7 +159,7 @@ const markConversationAsRead = async (req, res, next) => {
       { read: true }
     );
 
-    // Сообщаем собеседнику, что его сообщения прочитаны (для пометки "Seen")
+    // Говорим собеседнику, что его сообщения прочитаны (для "Seen")
     if (modifiedCount > 0) {
       req.io.to(userId).emit('messagesRead', { by: req.user._id });
     }

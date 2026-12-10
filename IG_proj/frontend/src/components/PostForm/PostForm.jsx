@@ -22,7 +22,7 @@ export default function PostForm({ post, onClose, onSaved }) {
   const [error, setError] = useState('');
   const captionRef = useRef(null);
 
-  const image = preview || post?.image; // новая картинка или та, что уже у поста
+  const image = preview || post?.image; // новая картинка или та, что уже есть у поста
   const message = fileError || error;
 
   const handleSubmit = async (e) => {
@@ -31,7 +31,7 @@ export default function PostForm({ post, onClose, onSaved }) {
     setSaving(true);
     setError('');
 
-    // Файл нельзя отправить в JSON — используем FormData (multipart/form-data)
+    // Файл в JSON не отправить — поэтому FormData (multipart/form-data)
     const data = new FormData();
     data.append('caption', caption.trim());
     if (file) data.append('image', file);
@@ -60,8 +60,8 @@ export default function PostForm({ post, onClose, onSaved }) {
           </button>
         </header>
 
-        {/* label вокруг input: клик по любой части области открывает выбор файла.
-            Ещё картинку можно перетащить сюда мышью */}
+        {/* label вокруг input: клик в любом месте области открывает выбор файла.
+            А ещё картинку можно просто перетащить сюда */}
         <label
           className={styles.drop}
           onDragOver={(e) => e.preventDefault()}

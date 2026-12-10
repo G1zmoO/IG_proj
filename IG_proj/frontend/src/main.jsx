@@ -8,8 +8,8 @@ import App from './App';
 import './index.css';
 
 // Provider — даёт всем компонентам доступ к Redux store (useSelector / useDispatch)
-// BrowserRouter — включает маршрутизацию по адресам (/, /explore, /profile/...)
-// SocketProvider — подключение к серверу в реальном времени; внутри Provider, потому что нужен user
+// BrowserRouter — включает страницы по адресам (/, /explore, /profile/...)
+// SocketProvider — связь с сервером в реальном времени; внутри Provider, потому что ему нужен user
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <Provider store={store}>

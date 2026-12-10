@@ -2,9 +2,9 @@ import { useState } from 'react';
 import EmojiPicker from '../EmojiPicker/EmojiPicker';
 import styles from './CommentForm.module.css';
 
-// Поле ввода со смайликами и кнопкой Send: комментарий к посту и сообщение в чате.
-// onSubmit(text) возвращает true, если текст сохранён, — тогда поле очищается.
-// onType — вызывается, когда пользователь печатает (для "typing..." в чате)
+// Поле ввода со смайликами и кнопкой Send: для комментариев и для чата.
+// onSubmit(text) возвращает true, если всё сохранилось, — тогда поле очищается.
+// onType — вызывается, когда человек печатает (для "typing..." в чате)
 export default function CommentForm({ onSubmit, inputRef, onType, placeholder = 'Add comment' }) {
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);

@@ -2,15 +2,15 @@ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import api, { getErrorMessage } from '../api/axios';
 import { loggedOut } from './authSlice';
 
-// Повторный лайк или подписка того же человека: сервер удалил старое уведомление,
-// когда лайк сняли, — значит, и из списка на экране старое нужно убрать
+// Повторный лайк или подписка от того же человека: старое уведомление сервер удалил,
+// когда лайк сняли, — значит, и с экрана его надо убрать
 const isRepeat = (a, b) =>
   a.type === b.type &&
   a.type !== 'comment' &&
   a.sender._id === b.sender._id &&
   a.post?._id === b.post?._id;
 
-// rejectWithValue — передать в action.payload свой текст ошибки
+// rejectWithValue — положить в action.payload свой текст ошибки
 export const fetchNotifications = createAsyncThunk(
   'notifications/fetch',
   async (_, { rejectWithValue }) => {
@@ -23,7 +23,7 @@ export const fetchNotifications = createAsyncThunk(
   }
 );
 
-// Сообщаем серверу, что все уведомления прочитаны
+// Говорим серверу, что все уведомления прочитаны
 export const markAllRead = createAsyncThunk('notifications/markAllRead', async () => {
   await api.patch('/notifications/read-all');
 });
@@ -49,7 +49,7 @@ const notificationsSlice = createSlice({
       ];
       state.unreadCount += 1;
     },
-    // Панель закрыли: новые уведомления переходят из раздела New в Earlier
+    // Панель закрыли: новые уведомления переходят из New в Earlier
     shownAsRead(state) {
       state.items?.forEach((n) => {
         n.read = true;
@@ -64,7 +64,7 @@ const notificationsSlice = createSlice({
         state.error = '';
       })
       .addCase(fetchNotifications.rejected, (state, action) => {
-        if (!action.meta.aborted) state.error = action.payload; // aborted — запрос отменили сами
+        if (!action.meta.aborted) state.error = action.payload; // aborted — запрос отменили мы сами
       })
       .addCase(markAllRead.fulfilled, (state) => {
         state.unreadCount = 0;

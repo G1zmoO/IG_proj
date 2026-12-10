@@ -6,15 +6,15 @@ const Comment = require('../models/commentModel');
 const { createNotification, removeNotifications } = require('./notificationController');
 const { fileToBase64 } = require('../middlewares/uploadMiddleware');
 
-// Какие поля автора показывать в постах (без email и пароля)
+// Какие поля автора показываем в постах (без email и пароля)
 const AUTHOR_FIELDS = 'username fullName avatar';
 
 // Добавляет к каждому посту то, что зависит от текущего пользователя:
-//   isLiked            — лайкнул ли он этот пост
+//   isLiked            — лайкнул ли он пост
 //   author.isFollowing — подписан ли он на автора (для ссылки follow в ленте)
-// Два запроса к базе на весь список, а не по запросу на каждый пост
+// Всего два запроса к базе на весь список, а не по запросу на каждый пост
 const addViewerInfo = async (allPosts, userId) => {
-  // Автора могли удалить из базы вручную — такие посты не показываем
+  // Автора могли удалить из базы руками — такие посты не показываем
   const posts = allPosts.filter((post) => post.author);
 
   const [likedPostIds, followedIds] = await Promise.all([
@@ -37,10 +37,10 @@ const addViewerInfo = async (allPosts, userId) => {
   });
 };
 
-// GET /api/posts?page=1&limit=10 — все посты для ленты, новые сверху
+// GET /api/posts?page=1&limit=10 — посты для ленты, новые сверху
 const getAllPosts = async (req, res, next) => {
   try {
-    // Пагинация: картинки в Base64 тяжёлые, поэтому отдаём ленту частями
+    // Отдаём ленту частями: картинки в Base64 тяжёлые
     const page = Math.max(parseInt(req.query.page) || 1, 1);
     const limit = Math.min(Math.max(parseInt(req.query.limit) || 10, 1), 50);
 
@@ -64,16 +64,16 @@ const getAllPosts = async (req, res, next) => {
   }
 };
 
-// GET /api/posts/explore?limit=30 — случайные посты для раздела Explore
+// GET /api/posts/explore?limit=30 — случайные посты для Explore
 const getExplorePosts = async (req, res, next) => {
   try {
     const limit = Math.min(Math.max(parseInt(req.query.limit) || 30, 1), 50);
 
-    // $sample — стадия агрегации MongoDB: выбирает limit случайных документов
+    // $sample — шаг агрегации MongoDB, выбирает limit случайных документов
     const sampled = await Post.aggregate([{ $sample: { size: limit } }]);
 
-    // aggregate возвращает обычные объекты, а не документы Mongoose.
-    // hydrate превращает их в документы, чтобы работали populate и toJSON
+    // aggregate отдаёт простые объекты, а не документы Mongoose.
+    // hydrate делает из них документы, чтобы работали populate и toJSON
     const posts = sampled.map((doc) => Post.hydrate(doc));
     await Post.populate(posts, { path: 'author', select: AUTHOR_FIELDS });
 
@@ -83,7 +83,7 @@ const getExplorePosts = async (req, res, next) => {
   }
 };
 
-// GET /api/posts/user/:userId — все посты одного пользователя (сетка в профиле)
+// GET /api/posts/user/:userId — все посты пользователя (сетка в профиле)
 const getUserPosts = async (req, res, next) => {
   try {
     const userExists = await User.exists({ _id: req.params.userId });
@@ -123,7 +123,7 @@ const createPost = async (req, res, next) => {
     }
 
     const post = await Post.create({
-      author: req.user._id, // автор — тот, кто залогинен, а не то, что прислал клиент
+      author: req.user._id, // автор — тот, кто залогинен, а не тот, кого прислал клиент
       image: fileToBase64(req.file),
       caption: req.body?.caption || '',
     });
@@ -151,7 +151,7 @@ const updatePost = async (req, res, next) => {
       return res.status(404).json({ message: 'Post not found' });
     }
 
-    // Сравниваем id как строки: ObjectId — это объекты, === для них не работает
+    // Сравниваем id как строки: ObjectId — объекты, и === для них не работает
     if (post.author.toString() !== req.user._id.toString()) {
       return res.status(403).json({ message: 'You can edit only your own posts' });
     }
@@ -164,7 +164,7 @@ const updatePost = async (req, res, next) => {
     if (caption !== undefined) post.caption = caption;
     if (req.file) post.image = fileToBase64(req.file);
 
-    await post.save(); // save() запускает валидацию схемы
+    await post.save(); // save() проверяет правила схемы
     await post.populate('author', AUTHOR_FIELDS);
     res.json(post);
   } catch (error) {
@@ -184,8 +184,8 @@ const deletePost = async (req, res, next) => {
       return res.status(403).json({ message: 'You can delete only your own posts' });
     }
 
-    // Вместе с постом удаляем его лайки, комментарии и уведомления о нём,
-    // чтобы в базе не осталось "сирот"
+    // Вместе с постом удаляем его лайки, комментарии и уведомления,
+    // чтобы в базе не остался мусор
     await Promise.all([
       post.deleteOne(),
       Like.deleteMany({ post: post._id }),

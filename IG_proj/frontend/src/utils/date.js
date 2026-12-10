@@ -1,4 +1,4 @@
-// Сколько времени прошло, коротко, как в макете: "now", "5 min", "3 h", "2 d", "4 w"
+// Сколько прошло времени, коротко, как в макете: "now", "5 min", "3 h", "2 d", "4 w"
 export const timeAgo = (date) => {
   const minutes = Math.floor((Date.now() - new Date(date).getTime()) / 60000);
   if (minutes < 1) return 'now';

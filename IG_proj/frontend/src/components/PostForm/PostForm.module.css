@@ -56,7 +56,7 @@ div.window {
   outline-offset: -2px;
 }
 
-/* Стандартное поле файла прячем, но оставляем доступным с клавиатуры (Tab) */
+/* Обычное поле выбора файла прячем, но с клавиатуры (Tab) до него всё равно можно дойти */
 .fileInput {
   position: absolute;
   opacity: 0;
@@ -134,7 +134,7 @@ div.window {
 @media (max-width: 767px) {
   .form {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 48px minmax(0, 1fr) 264px; /* 264: влезает и окошко смайликов */
+    grid-template-rows: 48px minmax(0, 1fr) 264px; /* 264 — чтобы влезло окошко смайликов */
   }
 
   .caption {

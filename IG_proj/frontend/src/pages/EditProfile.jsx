@@ -48,7 +48,7 @@ export default function EditProfile() {
     setSaving(true);
     try {
       const res = await api.put('/users/me', data);
-      dispatch(userUpdated(res.data)); // меню и все страницы сразу увидят новое имя и аватар
+      dispatch(userUpdated(res.data)); // меню и все страницы сразу увидят новое имя и аватарку
       navigate(`/profile/${user._id}`);
     } catch (err) {
       const message = getErrorMessage(err);

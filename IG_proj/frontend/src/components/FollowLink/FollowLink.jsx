@@ -2,7 +2,7 @@ import { useSelector } from 'react-redux';
 import { selectUser } from '../../store/authSlice';
 import styles from './FollowLink.module.css';
 
-// "• follow" рядом с именем автора. На своих постах не показывается
+// "• follow" рядом с именем автора. На своих постах не показываем
 export default function FollowLink({ author, onToggle }) {
   const user = useSelector(selectUser);
   if (author._id === user._id) return null;

@@ -13,11 +13,11 @@ import EditProfile from './pages/EditProfile';
 import PostPage from './pages/PostPage';
 import NotFound from './pages/NotFound';
 
-// Карта всех страниц приложения
+// Все страницы приложения
 export default function App() {
   return (
     <Routes>
-      {/* Вход, регистрация, сброс пароля — без меню, только для гостей */}
+      {/* Вход, регистрация, сброс пароля — без меню и только для гостей */}
       <Route element={<PublicOnlyRoute />}>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
@@ -25,7 +25,7 @@ export default function App() {
         <Route path="/reset/:token" element={<NewPassword />} />
       </Route>
 
-      {/* Всё остальное — только после входа и внутри Layout (меню слева + футер) */}
+      {/* Всё остальное — только после входа, внутри Layout (меню слева + футер) */}
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />

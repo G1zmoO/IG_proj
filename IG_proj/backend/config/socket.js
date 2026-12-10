@@ -3,13 +3,13 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/userModel');
 const { createMessage, roomsOf } = require('../controllers/messageController');
 
-let io = null; // один экземпляр Socket.io на всё приложение
+let io = null; // один Socket.io на всё приложение
 
-// Кто сейчас онлайн: userId → сколько у него открыто подключений (вкладок).
-// Пользователь офлайн, только когда закрыл последнюю вкладку
+// Кто онлайн: userId → сколько у него открыто вкладок.
+// Офлайн он становится, только когда закроет последнюю вкладку
 const onlineUsers = new Map();
 
-// Превращает ошибку в понятный текст для ответа клиенту сокета
+// Делаем из ошибки понятный текст для клиента
 const errorToMessage = (error) => {
   if (error.statusCode) return error.message; // наша ошибка из createError
   if (error.name === 'ValidationError') return Object.values(error.errors)[0].message;
@@ -17,14 +17,14 @@ const errorToMessage = (error) => {
   return 'Server error';
 };
 
-// Подключает Socket.io к HTTP-серверу. Вызывается один раз в server.js
+// Подключаем Socket.io к серверу. Вызывается один раз в server.js
 const initSocket = (httpServer) => {
   io = new Server(httpServer, {
     cors: { origin: process.env.CLIENT_URL || 'http://localhost:5173' },
   });
 
-  // ---- Авторизация: тот же JWT, что и для REST ----
-  // io.use — middleware сокетов, выполняется один раз при подключении.
+  // ---- Проверка токена: тот же JWT, что и в обычных запросах ----
+  // io.use — middleware для сокетов, срабатывает один раз при подключении.
   // Клиент передаёт токен так: io(URL, { auth: { token } })
   io.use(async (socket, next) => {
     try {
@@ -41,7 +41,7 @@ const initSocket = (httpServer) => {
         return next(new Error('Not authorized, user not found'));
       }
 
-      socket.userId = decoded.id; // дальше знаем, кто этот сокет
+      socket.userId = decoded.id; // дальше знаем, чей это сокет
       next();
     } catch (error) {
       next(new Error('Not authorized, invalid token'));
@@ -52,11 +52,11 @@ const initSocket = (httpServer) => {
   io.on('connection', (socket) => {
     const { userId } = socket;
 
-    // Личная комната пользователя: её имя — его id.
-    // Чтобы отправить что-то пользователю, шлём событие в его комнату
+    // У каждого пользователя своя комната, её имя — его id.
+    // Чтобы что-то ему отправить, шлём событие в эту комнату
     socket.join(userId);
 
-    // Онлайн-статус: новичку — список всех, кто онлайн; остальным — что он появился
+    // Онлайн: новому — список всех, кто онлайн, остальным — что он пришёл
     const connections = (onlineUsers.get(userId) || 0) + 1;
     onlineUsers.set(userId, connections);
     socket.emit('onlineUsers', [...onlineUsers.keys()]);
@@ -65,13 +65,13 @@ const initSocket = (httpServer) => {
     }
 
     // ---- sendMessage: клиент отправляет сообщение ----
-    // data = { to: id получателя, text }, ack — функция-ответ (подтверждение доставки на сервер)
+    // data = { to: кому, text }, ack — ответ клиенту: сообщение сохранено или ошибка
     socket.on('sendMessage', async (data, ack) => {
       const reply = typeof ack === 'function' ? ack : () => {};
       try {
         const message = await createMessage(userId, data?.to, data?.text);
 
-        // receiveMessage — в комнаты получателя и отправителя
+        // receiveMessage — и получателю, и отправителю
         io.to(roomsOf(message)).emit('receiveMessage', message);
         reply({ ok: true, message });
       } catch (error) {
@@ -79,14 +79,14 @@ const initSocket = (httpServer) => {
       }
     });
 
-    // ---- typing: "собеседник печатает..." (только пересылаем, в базу не пишем) ----
+    // ---- typing: "печатает..." (просто пересылаем, в базу не пишем) ----
     socket.on('typing', (data) => {
       if (typeof data?.to === 'string') {
         socket.to(data.to).emit('typing', { from: userId });
       }
     });
 
-    // ---- disconnect: закрыл вкладку или пропала сеть ----
+    // ---- disconnect: закрыл вкладку или пропал интернет ----
     socket.on('disconnect', () => {
       const left = (onlineUsers.get(userId) || 1) - 1;
       if (left > 0) {
@@ -101,8 +101,8 @@ const initSocket = (httpServer) => {
   return io;
 };
 
-// Отправить событие конкретному пользователю (во все его вкладки).
-// Используется там, где нет req.io — например, в createNotification
+// Отправить событие одному пользователю (во все его вкладки).
+// Нужно там, где нет req.io, например в createNotification
 const emitToUser = (userId, event, data) => {
   if (io) io.to(userId.toString()).emit(event, data);
 };

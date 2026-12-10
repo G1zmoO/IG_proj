@@ -3,7 +3,7 @@ const multer = require('multer');
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 МБ
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
-// memoryStorage: файл не пишется на диск, а остаётся в памяти (req.file.buffer)
+// memoryStorage: файл не сохраняется на диск, а лежит в памяти (req.file.buffer)
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAX_FILE_SIZE },
@@ -13,18 +13,18 @@ const upload = multer({
     }
     const error = new Error('Only JPG, PNG, WEBP or GIF images are allowed');
     error.code = 'INVALID_FILE_TYPE';
-    cb(error); // файл отклонён
+    cb(error); // файл не подходит
   },
 });
 
-// Сообщения для ошибок загрузки
+// Тексты ошибок загрузки
 const UPLOAD_ERRORS = {
   INVALID_FILE_TYPE: 'Only JPG, PNG, WEBP or GIF images are allowed',
   LIMIT_FILE_SIZE: 'Image must be smaller than 5 MB',
   LIMIT_UNEXPECTED_FILE: 'Unexpected file field',
 };
 
-// Принимает один файл из поля fieldName и превращает ошибки загрузки в ответ 400
+// Принимает один файл из поля fieldName, а ошибки загрузки превращает в ответ 400
 const uploadImage = (fieldName) => (req, res, next) => {
   upload.single(fieldName)(req, res, (error) => {
     if (!error) return next();
@@ -33,11 +33,11 @@ const uploadImage = (fieldName) => (req, res, next) => {
     if (message) {
       return res.status(400).json({ message });
     }
-    next(error); // неизвестная ошибка — пусть её обработает Express
+    next(error); // незнакомая ошибка — пусть её обработает Express
   });
 };
 
-// Буфер файла -> строка Base64 с префиксом типа, например "data:image/png;base64,iVBOR..."
+// Файл → строка Base64 с типом в начале, например "data:image/png;base64,iVBOR..."
 // Такую строку браузер сразу показывает в <img src="...">
 const fileToBase64 = (file) => {
   return `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;

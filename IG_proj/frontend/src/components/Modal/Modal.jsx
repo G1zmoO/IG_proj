@@ -4,17 +4,17 @@ import useEscape from '../../hooks/useEscape';
 import { CloseIcon } from '../icons/Icons';
 import styles from './Modal.module.css';
 
-// Модальное окно поверх страницы. Закрывается крестиком, кликом по тёмному фону и Esc.
-// Переиспользуется: создание поста, открытый пост, списки подписчиков
+// Окно поверх страницы. Закрывается крестиком, кликом по тёмному фону и Esc.
+// Используется для нового поста, открытого поста, списков подписчиков
 export default function Modal({ onClose, children, className = '' }) {
   const overlayRef = useRef(null);
   useEscape(overlayRef, onClose);
 
-  // createPortal рисует окно прямо в <body>, поверх всей вёрстки,
+  // createPortal рисует окно прямо в <body>, поверх всего,
   // чтобы его не обрезали overflow и z-index родителей
   return createPortal(
-    // Закрываем, только если мышь нажали на самом фоне. mousedown, а не click: иначе окно
-    // закрылось бы, когда выделяют текст и отпускают кнопку мыши уже за краем окна
+    // Закрываем, только если мышь нажали прямо на фоне. mousedown, а не click: иначе окно
+    // закрылось бы, когда выделяешь текст и отпускаешь мышь за краем окна
     <div
       ref={overlayRef}
       data-modal

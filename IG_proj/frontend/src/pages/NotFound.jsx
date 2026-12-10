@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import phones from '../assets/phones.jpg';
 import styles from './NotFound.module.css';
 
-// Страница 404 (макет 404). Показывается для неизвестных адресов,
+// Страница 404 (макет 404). Для неизвестных адресов,
 // а также вместо несуществующего профиля или поста
 export default function NotFound() {
   return (

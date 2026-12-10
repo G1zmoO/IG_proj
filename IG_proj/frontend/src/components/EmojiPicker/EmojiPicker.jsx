@@ -4,8 +4,8 @@ import styles from './EmojiPicker.module.css';
 
 const EMOJIS = ['😀', '😂', '😍', '🥰', '😎', '😢', '😮', '🤔', '👍', '👏', '🙏', '💪', '❤️', '🔥', '🎉', '✨'];
 
-// Кнопка-смайлик с окошком выбора. onPick(emoji) — что делать с выбранным смайликом.
-// down — открывать окошко вниз (по умолчанию вверх)
+// Кнопка-смайлик с окошком выбора. onPick(emoji) — что делать с выбранным.
+// down — открывать окошко вниз (обычно вверх)
 export default function EmojiPicker({ onPick, down = false }) {
   const [open, setOpen] = useState(false);
 

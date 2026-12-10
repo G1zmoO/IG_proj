@@ -13,7 +13,7 @@ const router = express.Router();
 
 router.use(protect);
 
-// /conversations раньше /:userId, иначе "conversations" принялось бы за id
+// /conversations выше /:userId, иначе "conversations" посчиталось бы id
 router.get('/conversations', getConversations);
 router.get('/:userId', validateObjectId('userId'), getMessages);
 router.post('/:userId', validateObjectId('userId'), validateBody({ required: ['text'] }), sendMessage);

@@ -4,10 +4,10 @@ const { createNotification, removeNotifications } = require('./notificationContr
 
 const USER_FIELDS = 'username fullName avatar';
 
-// Сколько подписчиков у пользователя сейчас
+// Сколько сейчас подписчиков у пользователя
 const countFollowers = (userId) => Follow.countDocuments({ following: userId });
 
-// POST /api/follows/:userId — подписаться на пользователя
+// POST /api/follows/:userId — подписаться
 const followUser = async (req, res, next) => {
   try {
     const { userId } = req.params;
@@ -24,7 +24,7 @@ const followUser = async (req, res, next) => {
     try {
       await Follow.create({ follower: req.user._id, following: userId });
     } catch (error) {
-      // 11000 — такая пара уже есть благодаря уникальному индексу
+      // 11000 — такая подписка уже есть (уникальный индекс)
       if (error.code === 11000) {
         return res.status(409).json({ message: 'You already follow this user' });
       }
@@ -49,7 +49,7 @@ const unfollowUser = async (req, res, next) => {
       return res.status(404).json({ message: 'You do not follow this user' });
     }
 
-    // Отписались — уведомление "started following you" больше не актуально
+    // Отписались — уведомление "started following you" больше не нужно
     await removeNotifications({ type: 'follow', sender: req.user._id, recipient: userId });
 
     res.json({ following: false, followersCount: await countFollowers(userId) });
@@ -68,7 +68,7 @@ const getFollowers = async (req, res, next) => {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    // Пользователь здесь — объект подписки (following), берём тех, кто подписался (follower)
+    // Ищем, где пользователь — following, и берём тех, кто на него подписался (follower)
     const follows = await Follow.find({ following: userId })
       .sort({ createdAt: -1 })
       .populate('follower', USER_FIELDS);
@@ -89,7 +89,7 @@ const getFollowing = async (req, res, next) => {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    // Пользователь здесь — субъект подписки (follower), берём тех, на кого он подписан
+    // Ищем, где пользователь — follower, и берём тех, на кого он подписан (following)
     const follows = await Follow.find({ follower: userId })
       .sort({ createdAt: -1 })
       .populate('following', USER_FIELDS);

@@ -17,24 +17,24 @@ const { notFound, errorHandler } = require('./middlewares/errorMiddleware');
 
 const app = express();
 
-// Express и Socket.io работают на одном HTTP-сервере и одном порту:
-// обычные запросы обрабатывает Express, WebSocket-подключения — Socket.io
+// Express и Socket.io работают на одном сервере и одном порту:
+// обычные запросы — Express, WebSocket-подключения — Socket.io
 const server = http.createServer(app);
 const io = initSocket(server);
 
 // Разрешаем запросы с фронтенда (React работает на другом порту)
 app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
 
-// Чтобы читать JSON из тела запроса (req.body). Картинки идут через multer,
-// поэтому большой JSON не нужен — ограничиваем 1 МБ
+// Чтобы читать JSON из запроса (req.body). Картинки идут через multer,
+// поэтому большой JSON не нужен — лимит 1 МБ
 app.use(express.json({ limit: '1mb' }));
 
-// Проверочный маршрут: жив ли сервер
+// Проверка: жив ли сервер
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
 });
 
-// Кладём io в каждый запрос, чтобы контроллеры могли отправлять события сокетов (req.io)
+// Кладём io в каждый запрос, чтобы контроллеры могли слать события сокетов (req.io)
 app.use((req, res, next) => {
   req.io = io;
   next();
@@ -59,7 +59,7 @@ const PORT = process.env.PORT || 5000;
 // Сначала подключаемся к базе, потом запускаем сервер
 const startServer = async () => {
   await connectDB();
-  // server.listen, а не app.listen: слушать должен общий сервер с сокетами
+  // server.listen, а не app.listen: слушать должен общий сервер вместе с сокетами
   server.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
   });

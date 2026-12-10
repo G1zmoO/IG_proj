@@ -34,7 +34,7 @@ const userSchema = new mongoose.Schema(
       required: [true, 'Password is required'],
       minlength: [6, 'Password must be at least 6 characters'],
     },
-    // Поля профиля (заполняются позже, на странице Edit profile)
+    // Поля профиля (заполняются потом, на странице Edit profile)
     bio: {
       type: String,
       default: '',
@@ -47,15 +47,15 @@ const userSchema = new mongoose.Schema(
       maxlength: [100, 'Website must be at most 100 characters'],
     },
     avatar: {
-      type: String, // картинка в формате Base64
+      type: String, // картинка в Base64
       default: '',
     },
-    // Сброс пароля: хэш одноразового токена из ссылки и срок его действия.
-    // select: false — эти поля не достаются из базы, если их не запросить явно
+    // Сброс пароля: хэш токена из ссылки и до какого времени он действует.
+    // select: false — эти поля не достаются из базы, если их не попросить явно
     resetPasswordToken: { type: String, select: false },
     resetPasswordExpires: { type: Date, select: false },
   },
-  { timestamps: true } // автоматически добавляет createdAt и updatedAt
+  { timestamps: true } // сам добавляет createdAt и updatedAt
 );
 
 // Перед сохранением хэшируем пароль, если он новый или изменился
@@ -64,12 +64,12 @@ userSchema.pre('save', async function () {
   this.password = await bcrypt.hash(this.password, SALT_ROUNDS);
 });
 
-// Сравнение введённого пароля с хэшем из базы
+// Сравниваем введённый пароль с хэшем из базы
 userSchema.methods.comparePassword = function (candidatePassword) {
   return bcrypt.compare(candidatePassword, this.password);
 };
 
-// Пароль никогда не уходит клиенту: убираем его при превращении в JSON
+// Пароль никогда не уходит клиенту: убираем его при переводе в JSON
 userSchema.set('toJSON', {
   transform: (doc, ret) => {
     delete ret.password;

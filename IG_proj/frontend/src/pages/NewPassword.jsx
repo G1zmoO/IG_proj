@@ -9,10 +9,10 @@ import { validatePassword } from '../utils/validation';
 import ResetLayout from '../components/ResetLayout/ResetLayout';
 import styles from './Auth.module.css';
 
-// Шаг 2 сброса пароля: страница по ссылке /reset/:token — задать новый пароль.
-// В макете её нет, оформлена так же, как "Reset"
+// Шаг 2 сброса пароля: страница по ссылке /reset/:token — ввести новый пароль.
+// В макете её нет, сделана в стиле "Reset"
 export default function NewPassword() {
-  const { token } = useParams(); // токен из адреса ссылки
+  const { token } = useParams(); // токен из ссылки
   const dispatch = useDispatch();
   const [form, setForm] = useState({ password: '', confirm: '' });
   const [errors, setErrors] = useState({});
@@ -33,7 +33,7 @@ export default function NewPassword() {
     setLoading(true);
     try {
       const { data } = await api.post(`/auth/reset-password/${token}`, { password: form.password });
-      dispatch(login(data.token, data.user)); // сервер сразу входит под новым паролем
+      dispatch(login(data.token, data.user)); // сервер сразу входит с новым паролем
     } catch (err) {
       setErrors({ form: getErrorMessage(err) });
       setLoading(false);

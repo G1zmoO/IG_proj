@@ -7,12 +7,12 @@ const validateBody = require('../middlewares/validateBody');
 
 const router = express.Router();
 
-// Все маршруты профиля только для залогиненных пользователей
+// Все маршруты профиля — только для залогиненных
 router.use(protect);
 
-// /me и /search объявлены раньше /:id, иначе "me" и "search" воспринялись бы как id
+// /me и /search выше /:id, иначе "me" и "search" посчитались бы id
 router.get('/me', getMe);
-// validateBody после uploadImage: текстовые поля формы появляются в req.body только после multer
+// validateBody после uploadImage: поля формы появляются в req.body только после multer
 router.put(
   '/me',
   uploadImage('avatar'),

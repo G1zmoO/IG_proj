@@ -1,5 +1,5 @@
 /* Окно 1000 × 720 из макета.
-   div.window (а не .window) — чтобы стили были сильнее общих стилей Modal */
+   div.window, а не .window — так эти стили сильнее общих стилей Modal */
 div.window {
   width: 1000px;
   height: min(720px, 100%);

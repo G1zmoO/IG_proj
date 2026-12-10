@@ -20,8 +20,8 @@ export default function Layout() {
   const navigate = useNavigate();
   const user = useSelector(selectUser);
   const [refreshKey, setRefreshKey] = useState(0);
-  // Запоминаем, на какой странице открыли панель: при переходе на другую страницу
-  // панель закрывается сама (activePanel вычисляется, а не хранится отдельно)
+  // Запоминаем, на какой странице открыли панель: перешли на другую — панель
+  // закрывается сама (activePanel считается, а не хранится отдельно)
   const [panel, setPanel] = useState({ name: null, path: null });
 
   const activePanel = panel.path === location.pathname ? panel.name : null;
@@ -30,20 +30,20 @@ export default function Layout() {
   const unreadChats = useSelector(selectUnreadChats);
 
   // С кем открыта переписка: id из адреса /messages/:userId (или undefined).
-  // Сообщаем store, чтобы новые сообщения от этого человека не считались непрочитанными
+  // Говорим store, чтобы новые сообщения от этого человека не считались непрочитанными
   const openChatId = useMatch('/messages/:userId')?.params.userId;
   useEffect(() => {
     dispatch(chatOpened(openChatId));
   }, [openChatId, dispatch]);
 
-  // Новая страница открывается с начала, а не с той прокрутки, что была на прошлой
+  // Новая страница открывается сверху, а не с прокруткой прошлой
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
 
   // Клик по пункту-кнопке в меню или футере
   const handleAction = (action) => {
-    // Повторный клик по открытой панели закрывает её
+    // Второй клик по открытой панели закрывает её
     setPanel(
       activePanel === action
         ? { name: null, path: null }
@@ -51,12 +51,12 @@ export default function Layout() {
     );
   };
 
-  // useCallback — чтобы функция не создавалась заново на каждый рендер
-  // (от неё зависит useEffect внутри SidePanel и Modal)
+  // useCallback — чтобы функция не создавалась заново при каждой отрисовке
+  // (от неё зависит useEffect в SidePanel и Modal)
   const closePanel = useCallback(() => setPanel({ name: null, path: null }), []);
 
-  // Пост опубликован: идём в свой профиль, где он стоит первым.
-  // Если мы уже в профиле, адрес не изменится — поэтому меняем key, и страница загрузится заново
+  // Пост опубликован — идём в свой профиль, там он первый.
+  // Если мы уже в профиле, адрес не меняется, поэтому меняем key — страница загрузится заново
   const handleCreated = () => {
     closePanel();
     setRefreshKey((k) => k + 1);

@@ -10,10 +10,10 @@ import logo from '../assets/logo.png';
 import phones from '../assets/phones.jpg';
 import styles from './Auth.module.css';
 
-// Страница входа по макету "Log in"
+// Страница входа (макет "Log in")
 export default function Login() {
   const dispatch = useDispatch();
-  // Управляемые поля: значение хранится в состоянии React, input только показывает его
+  // Управляемые поля: значение хранится в state, а input его только показывает
   const [form, setForm] = useState({ login: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -25,12 +25,12 @@ export default function Login() {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault(); // иначе браузер перезагрузит страницу (стандартная отправка формы)
+    e.preventDefault(); // иначе браузер перезагрузит страницу
     setLoading(true);
     try {
       const { data } = await api.post('/auth/login', form);
       // После login() пользователь появится в store, и PublicOnlyRoute
-      // сам перенаправит на главную (или туда, куда человек шёл до входа)
+      // сам отправит на главную (или туда, куда человек шёл до входа)
       dispatch(login(data.token, data.user));
     } catch (err) {
       setError(getErrorMessage(err));

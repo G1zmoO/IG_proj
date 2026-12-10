@@ -25,11 +25,11 @@ const VALIDATORS = {
   password: validatePassword,
 };
 
-// Страница регистрации по макетам "Sign up" и "Sign up - error"
+// Страница регистрации (макеты "Sign up" и "Sign up - error")
 export default function Register() {
   const dispatch = useDispatch();
   const [form, setForm] = useState(EMPTY);
-  const [errors, setErrors] = useState({}); // { username: 'This username is already taken.' }
+  const [errors, setErrors] = useState({}); // например { username: 'This username is already taken.' }
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -39,7 +39,7 @@ export default function Register() {
     setErrors({ ...errors, [name]: '', form: '' });
   };
 
-  // Проверка поля, когда пользователь из него ушёл (onBlur), — не мешаем, пока он печатает
+  // Проверяем поле, когда из него ушли (onBlur), — пока человек печатает, не мешаем
   const handleBlur = (e) => {
     const { name, value } = e.target;
     if (value) setErrors({ ...errors, [name]: VALIDATORS[name](value) });
@@ -48,7 +48,7 @@ export default function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // 1. Проверяем все поля на клиенте
+    // 1. Проверяем все поля здесь, на клиенте
     const newErrors = {};
     for (const [field, validate] of Object.entries(VALIDATORS)) {
       const message = validate(form[field]);
@@ -68,7 +68,7 @@ export default function Register() {
         fullName: form.fullName.trim(),
         username: form.username.trim(),
       });
-      // Сервер сразу выдаёт токен — пользователь залогинен и попадает на главную
+      // Сервер сразу даёт токен — человек залогинен и попадает на главную
       dispatch(login(data.token, data.user));
     } catch (err) {
       // 3. Ошибку сервера ("This username is already taken.") показываем под нужным полем

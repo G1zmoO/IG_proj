@@ -33,14 +33,14 @@ export default function PostView({ post, onClose, onFollow, onDelete }) {
   const isMine = author._id === user._id;
   const closeDialog = useCallback(() => setDialog(null), []);
 
-  // Комментарии грузим, когда окно открыли: в ленте они не нужны
+  // Комментарии грузим, только когда открыли пост: в ленте они не нужны
   useEffect(() => {
     let cancelled = false;
     api
       .get(`/comments/post/${post._id}`)
       .then(({ data }) => {
         if (cancelled) return;
-        // Если пользователь успел написать комментарий до ответа — не теряем его
+        // Если человек успел написать комментарий до ответа — не теряем его
         setComments((prev) => {
           const ids = new Set(data.map((c) => c._id));
           return [...data, ...prev.filter((c) => !ids.has(c._id))];
@@ -57,7 +57,7 @@ export default function PostView({ post, onClose, onFollow, onDelete }) {
     };
   }, [post._id]);
 
-  // Возвращает true при успехе — тогда форма очистит поле
+  // Возвращает true, если всё получилось, — тогда форма очистит поле
   const addComment = async (text) => {
     setError('');
     try {
@@ -90,7 +90,7 @@ export default function PostView({ post, onClose, onFollow, onDelete }) {
     }
   };
 
-  // Лайк комментария: сердечко меняется сразу, при ошибке — откат (как у лайка поста)
+  // Лайк комментария: сердечко меняется сразу, при ошибке возвращаем как было (как у постов)
   const likeComment = async (comment) => {
     if (liking.current.has(comment._id)) return;
     liking.current.add(comment._id);
@@ -111,7 +111,7 @@ export default function PostView({ post, onClose, onFollow, onDelete }) {
     }
   };
 
-  // Удалить комментарий может его автор или автор поста (так же проверяет и сервер)
+  // Удалить комментарий может его автор или автор поста (сервер проверяет так же)
   const canDelete = (comment) => comment.author._id === user._id || isMine;
 
   return (
@@ -208,8 +208,8 @@ export default function PostView({ post, onClose, onFollow, onDelete }) {
   );
 }
 
-// Строка "аватар + имя + текст + время": и подпись автора, и комментарии выглядят одинаково.
-// onLike есть только у комментариев: сердечко справа
+// Строка "аватар + имя + текст + время": подпись поста и комментарии выглядят одинаково.
+// onLike есть только у комментариев — сердечко справа
 function TextRow({ author, text, date, isLiked, likesCount, onLike, onDelete, onNavigate }) {
   return (
     <div className={styles.row}>

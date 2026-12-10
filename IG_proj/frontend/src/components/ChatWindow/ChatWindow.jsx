@@ -13,19 +13,19 @@ import styles from './ChatWindow.module.css';
 
 const PAGE_SIZE = 30;
 const HOUR = 60 * 60 * 1000;
-const TYPING_SEND = 2000; // как часто сообщаем, что печатаем, мс
+const TYPING_SEND = 2000; // как часто говорим, что печатаем, мс
 const TYPING_SHOW = 3000; // сколько показываем "typing...", мс
 
-// Из сокета sender приходит объектом, а из REST — просто id. Приводим к одному виду
+// Из сокета sender приходит объектом, а из REST — просто id. Делаем одинаково
 const normalize = (m) => ({ ...m, sender: m.sender._id || m.sender });
 
-// Объединить два списка без повторов и поставить по времени
+// Склеиваем два списка без повторов и сортируем по времени
 const merge = (a, b) =>
   [...new Map([...a, ...b].map((m) => [m._id, m])).values()].sort((x, y) =>
     x.createdAt.localeCompare(y.createdAt)
   );
 
-// Переписка с одним пользователем (правая часть макета Messages)
+// Переписка с одним человеком (правая часть макета Messages)
 export default function ChatWindow({ userId, onRead }) {
   const me = useSelector(selectUser);
   const socket = useSocket();
@@ -35,13 +35,13 @@ export default function ChatWindow({ userId, onRead }) {
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
-  const [loadError, setLoadError] = useState(null); // не открылась вся переписка
-  const [error, setError] = useState(''); // не отправилось сообщение
+  const [loadError, setLoadError] = useState(null); // переписка не загрузилась
+  const [error, setError] = useState(''); // сообщение не отправилось
   const inputRef = useRef(null);
   const listRef = useRef(null);
   const lastTyping = useRef(0);
 
-  // 1. Загрузка собеседника и последних сообщений
+  // 1. Загружаем собеседника и последние сообщения
   useEffect(() => {
     let cancelled = false;
 
@@ -66,7 +66,7 @@ export default function ChatWindow({ userId, onRead }) {
     };
 
     load();
-    socket?.io.on('reconnect', load); // связь пропадала — загружаем пропущенное
+    socket?.io.on('reconnect', load); // связь пропадала — догружаем пропущенное
     return () => {
       cancelled = true;
       socket?.io.off('reconnect', load);
@@ -80,7 +80,7 @@ export default function ChatWindow({ userId, onRead }) {
 
     const onMessage = (message) => {
       const fromOther = message.sender._id === userId;
-      // Приходят сообщения из всех диалогов — берём только из этого
+      // Сюда приходят сообщения из всех диалогов — берём только из этого
       if (!fromOther && message.recipient._id !== userId) return;
 
       setMessages((prev) => merge(prev, [normalize(message)]));
@@ -113,7 +113,7 @@ export default function ChatWindow({ userId, onRead }) {
     };
   }, [socket, userId]);
 
-  // Отправить: через сокет, а если связи нет — обычным запросом
+  // Отправка: через сокет, а если связи нет — обычным запросом
   const send = async (text) => {
     setError('');
     try {
@@ -130,7 +130,7 @@ export default function ChatWindow({ userId, onRead }) {
         message = (await api.post(`/messages/${userId}`, { text })).data;
       }
       setMessages((prev) => merge(prev, [normalize(message)]));
-      if (listRef.current) listRef.current.scrollTop = 0; // 0 — самый низ, см. стили .scroll
+      if (listRef.current) listRef.current.scrollTop = 0; // 0 — это самый низ (см. стили .scroll)
       return true; // форма очистит поле
     } catch (err) {
       setError(getErrorMessage(err));
@@ -138,7 +138,7 @@ export default function ChatWindow({ userId, onRead }) {
     }
   };
 
-  // "Печатает..." отправляем не на каждую букву, а раз в 2 секунды
+  // "Печатает..." шлём не на каждую букву, а раз в 2 секунды
   const handleType = () => {
     const now = Date.now();
     if (!socket?.connected || now - lastTyping.current < TYPING_SEND) return;

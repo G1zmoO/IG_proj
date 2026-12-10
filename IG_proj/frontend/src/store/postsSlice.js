@@ -2,8 +2,8 @@ import { createSlice } from '@reduxjs/toolkit';
 import api from '../api/axios';
 import { loggedOut } from './authSlice';
 
-// Посты текущей страницы (лента, Explore, профиль или страница одного поста).
-// Каждая страница при загрузке кладёт сюда свои посты, а при уходе — очищает список
+// Посты текущей страницы (лента, Explore, профиль или один пост).
+// Страница при загрузке кладёт сюда свои посты, а когда уходим — очищает
 const postsSlice = createSlice({
   name: 'posts',
   initialState: { items: [] },
@@ -11,8 +11,8 @@ const postsSlice = createSlice({
     setPosts(state, action) {
       state.items = action.payload;
     },
-    // Добавить посты в конец, пропуская те, что уже есть: если во время прокрутки кто-то
-    // опубликовал пост, страницы на сервере сдвигаются и посты могли бы повториться
+    // Добавляем посты в конец без повторов
+    // (если кто-то выложил пост, пока листаем, страницы на сервере сдвигаются)
     appendPosts(state, action) {
       const ids = new Set(state.items.map((p) => p._id));
       state.items.push(...action.payload.filter((p) => !ids.has(p._id)));
@@ -62,12 +62,12 @@ export const {
 
 export const selectPosts = (state) => state.posts.items;
 
-// Действия, ответ на которые ещё не пришёл (защита от быстрых двойных кликов).
-// Не храним в store: это не данные для экрана, и изменение не должно вызывать перерисовку
+// Запросы, ответ на которые ещё не пришёл (защита от двойного клика).
+// Не в store: это не данные для экрана, и менять их без перерисовки как раз нужно
 const pending = new Set();
 
 // "Оптимистичное обновление": сердечко меняется сразу, не дожидаясь сервера.
-// Сервер ответил — ставим точные числа; ошибка — возвращаем как было
+// Сервер ответил — ставим точные числа, ошибка — возвращаем как было
 export const toggleLike = (post) => async (dispatch) => {
   const key = `like:${post._id}`;
   if (pending.has(key)) return;
@@ -85,7 +85,7 @@ export const toggleLike = (post) => async (dispatch) => {
   }
 };
 
-// Подписка / отписка на автора поста (тоже оптимистично)
+// Подписка / отписка на автора поста (тоже сразу, не дожидаясь сервера)
 export const toggleFollow = (author) => async (dispatch) => {
   const key = `follow:${author._id}`;
   if (pending.has(key)) return;
@@ -97,7 +97,7 @@ export const toggleFollow = (author) => async (dispatch) => {
     if (author.isFollowing) await api.delete(`/follows/${author._id}`);
     else await api.post(`/follows/${author._id}`);
   } catch (error) {
-    // 409 "уже подписан" и 404 "не подписан" значат, что нужное состояние уже достигнуто
+    // 409 "уже подписан" и 404 "не подписан" — значит, всё и так как надо
     if (![404, 409].includes(error.response?.status)) set(author.isFollowing);
   } finally {
     pending.delete(key);

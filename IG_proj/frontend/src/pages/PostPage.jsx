@@ -23,7 +23,7 @@ function PostPageContent({ id }) {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const posts = useSelector(selectPosts);
-  const [error, setError] = useState(null); // ошибка загрузки целиком: по ней выбираем, что показать
+  const [error, setError] = useState(null); // ошибка загрузки: по ней решаем, что показать
   const post = posts.find((p) => p._id === id); // в списке всего один пост
 
   useEffect(() => {

@@ -4,7 +4,7 @@ import api, { getErrorMessage } from '../../api/axios';
 import Modal from '../Modal/Modal';
 import styles from './PostMenu.module.css';
 
-// Меню своего поста (макет Edit post). Удаление просит подтверждения
+// Меню своего поста (макет Edit post). Перед удалением спрашиваем подтверждение
 export default function PostMenu({ post, inModal, onEdit, onDeleted, onClose }) {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);

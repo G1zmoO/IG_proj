@@ -3,7 +3,7 @@ const Comment = require('../models/commentModel');
 const Post = require('../models/postModel');
 const { createNotification, removeNotifications } = require('./notificationController');
 
-// POST /api/likes/post/:postId — поставить или снять лайк (toggle)
+// POST /api/likes/post/:postId — поставить или снять лайк
 const toggleLike = async (req, res, next) => {
   try {
     const { postId } = req.params;
@@ -15,14 +15,14 @@ const toggleLike = async (req, res, next) => {
       return res.status(404).json({ message: 'Post not found' });
     }
 
-    // 1. Пробуем удалить лайк. Если он был — значит, пользователь снимает лайк
+    // 1. Пробуем удалить лайк. Получилось — значит, лайк снимают
     const removed = await Like.findOneAndDelete({ user: userId, post: postId });
 
     let liked;
     if (removed) {
       liked = false;
       await Post.updateOne({ _id: postId }, { $inc: { likesCount: -1 } });
-      // Лайк снят — уведомление о нём больше не актуально
+      // Лайк снят — уведомление о нём больше не нужно
       await removeNotifications({ type: 'like', sender: userId, post: postId });
     } else {
       // 2. Лайка не было — ставим
@@ -31,7 +31,7 @@ const toggleLike = async (req, res, next) => {
         await Post.updateOne({ _id: postId }, { $inc: { likesCount: 1 } });
         await createNotification({ recipient: post.author, sender: userId, type: 'like', post: postId });
       } catch (error) {
-        // 11000 — лайк уже создан параллельным запросом (двойной клик). Счётчик не трогаем
+        // 11000 — лайк уже поставил второй такой же запрос (двойной клик). Счётчик не трогаем
         if (error.code !== 11000) throw error;
       }
       liked = true;
@@ -58,14 +58,14 @@ const getPostLikes = async (req, res, next) => {
       .sort({ createdAt: -1 })
       .populate('user', 'username fullName avatar');
 
-    // Клиенту нужен список пользователей, а не записи лайков
+    // Клиенту нужны пользователи, а не записи лайков
     res.json(likes.map((like) => like.user));
   } catch (error) {
     next(error);
   }
 };
 
-// POST /api/likes/comment/:commentId — поставить или снять лайк с комментария (toggle)
+// POST /api/likes/comment/:commentId — поставить или снять лайк с комментария
 const toggleCommentLike = async (req, res, next) => {
   try {
     const { commentId } = req.params;
@@ -80,7 +80,7 @@ const toggleCommentLike = async (req, res, next) => {
     );
     const liked = !comment;
 
-    // 2. Не нашли — лайка не было, ставим.
+    // 2. Не нашли — значит, лайка не было, ставим.
     // $addToSet не добавит id второй раз, даже при двойном клике
     if (!comment) {
       comment = await Comment.findByIdAndUpdate(commentId, { $addToSet: { likes: userId } }, options);

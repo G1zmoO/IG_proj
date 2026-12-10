@@ -17,7 +17,7 @@ const likeSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Составной уникальный индекс: один пользователь может лайкнуть пост только один раз
+// Один пользователь может лайкнуть пост только один раз
 likeSchema.index({ user: 1, post: 1 }, { unique: true });
 
 module.exports = mongoose.model('Like', likeSchema);

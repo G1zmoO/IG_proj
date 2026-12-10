@@ -15,8 +15,8 @@ const validateBody = require('../middlewares/validateBody');
 
 const router = express.Router();
 
-// caption необязательна, но если пришла — должна быть строкой.
-// validateBody стоит после uploadImage: поля формы появляются в req.body только после multer
+// caption необязательна, но если пришла — только строкой.
+// validateBody после uploadImage: поля формы появляются в req.body только после multer
 const checkCaption = validateBody({ optional: ['caption'] });
 
 router.use(protect);
@@ -24,8 +24,8 @@ router.use(protect);
 router.get('/', getAllPosts);
 router.post('/', uploadImage('image'), checkCaption, createPost);
 
-// Конкретные маршруты объявляем раньше маршрутов с параметром (:id).
-// Для /explore это обязательно: иначе GET /explore попал бы в /:id с id = "explore"
+// Маршруты без параметров пишем выше маршрутов с :id.
+// Для /explore это важно: иначе GET /explore попал бы в /:id с id = "explore"
 router.get('/explore', getExplorePosts);
 router.get('/user/:userId', validateObjectId('userId'), getUserPosts);
 

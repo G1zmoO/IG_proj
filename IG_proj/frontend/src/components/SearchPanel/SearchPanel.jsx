@@ -9,7 +9,7 @@ import styles from './SearchPanel.module.css';
 const DELAY = 300; // сколько ждать после последней буквы, мс
 const MAX_RECENT = 5;
 
-// Прочитать недавние поиски из localStorage. try — на случай испорченных данных
+// Читаем недавние поиски из localStorage. try — на случай, если там мусор
 const readRecent = (key) => {
   try {
     const ids = JSON.parse(localStorage.getItem(key));
@@ -29,7 +29,7 @@ export default function SearchPanel({ onClose }) {
   const [error, setError] = useState('');
   const text = query.trim();
 
-  // Debounce: запрос уходит, только когда перестали печатать на 300 мс.
+  // Debounce: запрос уходит, только когда 300 мс ничего не печатали.
   // Каждая новая буква отменяет прошлый таймер (функция очистки)
   useEffect(() => {
     if (!text) return;
@@ -38,7 +38,7 @@ export default function SearchPanel({ onClose }) {
     const timer = setTimeout(async () => {
       try {
         const { data } = await api.get('/users/search', { params: { q: text } });
-        if (cancelled) return; // текст уже изменился, этот ответ устарел
+        if (cancelled) return; // текст уже поменялся, этот ответ устарел
         setResults(data);
         setError('');
       } catch (err) {
@@ -52,10 +52,10 @@ export default function SearchPanel({ onClose }) {
     };
   }, [text]);
 
-  // Недавние: в localStorage лежат только id, а имена и аватары берём свежие с сервера
+  // Недавние: в localStorage лежат только id, а имена и аватарки берём свежие с сервера
   useEffect(() => {
     let cancelled = false;
-    // allSettled, а не all: если одного пользователя уже нет, остальные всё равно покажем
+    // allSettled, а не all: если кого-то уже нет, остальных всё равно покажем
     Promise.allSettled(readRecent(recentKey).map((id) => api.get(`/users/${id}`))).then((answers) => {
       if (cancelled) return;
       setRecent(answers.filter((a) => a.status === 'fulfilled').map((a) => a.value.data));

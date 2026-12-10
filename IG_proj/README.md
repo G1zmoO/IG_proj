@@ -4,7 +4,7 @@ A mini Instagram clone: users sign up, publish photo posts, like and comment, fo
 
 ## Stack
 
-- **Backend:** Node.js, Express, MongoDB + Mongoose, JWT, bcrypt, multer, Socket.io
+- **Backend:** Node.js, Express, MongoDB + Mongoose, JWT, bcrypt, multer, Socket.io, Nodemailer
 - **Frontend:** React (Vite), Redux Toolkit, React Router, axios, Socket.io client, CSS Modules
 
 ## Backend: getting started
@@ -23,9 +23,10 @@ A mini Instagram clone: users sign up, publish photo posts, like and comment, fo
    |---|---|
    | `PORT` | Port the API listens on (default `5000`) |
    | `MONGO_URI` | MongoDB connection string |
-   | `CLIENT_URL` | Frontend address allowed by CORS |
+   | `CLIENT_URL` | Frontend address: allowed by CORS and used in reset-password links |
    | `JWT_SECRET` | Secret key used to sign JWT tokens (long random string) |
    | `JWT_EXPIRES_IN` | Token lifetime, e.g. `7d` |
+   | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Mail server for password reset emails (optional, e.g. Gmail with an app password). If `SMTP_HOST`, `SMTP_USER` or `SMTP_PASS` is empty, the email is printed to the server console |
 
 4. Start the server:
 
@@ -125,7 +126,7 @@ Images (avatar, post image) are sent as `multipart/form-data` (max 5 MB, JPG/PNG
 | POST | `/messages/:userId` | Send a message over REST: `{ text }` (also delivered via socket) |
 | PATCH | `/messages/:userId/read` | Mark all messages from this user as read |
 
-Password reset: the link `CLIENT_URL/reset/<token>` is valid for 1 hour and works once. There is no mail server in this project, so the backend prints the link to its console instead of emailing it.
+Password reset: the backend emails the link `CLIENT_URL/reset/<token>` to the account address (Nodemailer, SMTP settings in `.env`). The link is valid for 1 hour and works once. Without SMTP settings the email is printed to the server console instead.
 
 Errors always come as JSON `{ "message": "..." }` with a status code:
 `400` invalid data, `401` not logged in, `403` no rights, `404` not found, `409` duplicate, `413` body too large, `500` server error.

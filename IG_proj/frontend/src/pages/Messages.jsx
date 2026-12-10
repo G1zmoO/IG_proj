@@ -8,14 +8,14 @@ import ConversationList from '../components/ConversationList/ConversationList';
 import styles from './Messages.module.css';
 
 // Сообщения (макет Messages): слева диалоги, справа переписка.
-// /messages — только список, /messages/:userId — переписка с пользователем
+// /messages — только список, /messages/:userId — переписка с человеком
 export default function Messages() {
   const { userId } = useParams();
   const user = useSelector(selectUser);
   const dispatch = useDispatch();
-  // Диалоги лежат в store: их загружает и обновляет SocketProvider
+  // Диалоги лежат в store, их загружает и обновляет SocketProvider
   const { conversations, error } = useSelector((state) => state.chat);
-  // useCallback: ChatWindow вызывает onRead внутри useEffect
+  // useCallback, потому что ChatWindow вызывает onRead внутри useEffect
   const handleRead = useCallback((id) => dispatch(markRead(id)), [dispatch]);
 
   // Писать самому себе нельзя

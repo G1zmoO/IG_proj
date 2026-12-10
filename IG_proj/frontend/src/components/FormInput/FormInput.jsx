@@ -1,10 +1,10 @@
 import { useId, useState } from 'react';
 import styles from './FormInput.module.css';
 
-// Поле формы в стиле макета: серый фон, подпись внутри поля, ошибка красным под полем.
-// Для пароля — кнопка Show/Hide, чтобы проверить, что набрано
+// Поле формы как в макете: серый фон, подпись внутри, ошибка красным под полем.
+// У пароля есть Show/Hide, чтобы проверить, что набрано
 export default function FormInput({ label, type = 'text', error, ...inputProps }) {
-  const id = useId(); // уникальный id, чтобы связать <label> с <input> (доступность)
+  const id = useId(); // уникальный id, чтобы связать <label> с <input>
   const [showPassword, setShowPassword] = useState(false);
   const isPassword = type === 'password';
 
@@ -19,7 +19,7 @@ export default function FormInput({ label, type = 'text', error, ...inputProps }
           aria-invalid={Boolean(error)}
           {...inputProps}
         />
-        {/* Подпись для экранных дикторов; на экране роль подписи играет placeholder */}
+        {/* Подпись для программ чтения с экрана; на экране её роль играет placeholder */}
         <label htmlFor={id} className={styles.srOnly}>
           {label}
         </label>

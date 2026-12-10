@@ -3,9 +3,9 @@ import { createPortal } from 'react-dom';
 import useEscape from '../../hooks/useEscape';
 import styles from './SidePanel.module.css';
 
-// Выезжающая панель справа от меню (в макете так открываются Search и Notifications).
-// Страница за ней затемняется; клик по затемнению или Esc закрывает панель.
-// createPortal — чтобы панель открывалась и поверх модального окна
+// Выезжающая панель справа от меню (так в макете открываются Search и Notifications).
+// Страница за ней темнеет; клик по тёмному или Esc закрывает панель.
+// createPortal — чтобы панель открывалась и поверх окна поста
 export default function SidePanel({ title, onClose, children }) {
   const ref = useRef(null);
   useEscape(ref, onClose);

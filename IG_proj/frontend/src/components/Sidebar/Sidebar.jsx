@@ -17,8 +17,8 @@ function BadgeIcon({ icon: Icon, active, count }) {
   );
 }
 
-// Левое меню. activePanel — какая панель сейчас открыта ('search' / 'notifications' / null),
-// badges — красные счётчики на пунктах, например { notifications: 3, messages: 1 },
+// Левое меню. activePanel — какая панель открыта ('search' / 'notifications' / null),
+// badges — красные счётчики, например { notifications: 3, messages: 1 },
 // onAction — что делать при клике на пункт-кнопку (открыть панель или окно)
 export default function Sidebar({ activePanel, onAction, badges = {} }) {
   const user = useSelector(selectUser);
@@ -39,8 +39,8 @@ export default function Sidebar({ activePanel, onAction, badges = {} }) {
           {NAV_ITEMS.map(({ label, to, action, icon }) => (
             <li key={label}>
               {to ? (
-                // NavLink сам знает, совпадает ли его адрес с текущим (isActive).
-                // end — для "/" совпадение только точное, иначе Home горел бы на всех страницах
+                // NavLink сам понимает, совпадает ли его адрес с текущим (isActive).
+                // end — для "/" только точное совпадение, иначе Home горел бы на всех страницах
                 <NavLink to={to} end={to === '/'} className={linkClass}>
                   {({ isActive }) => (
                     <>

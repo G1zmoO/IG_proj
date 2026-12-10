@@ -6,7 +6,7 @@ import notificationsReducer from './notificationsSlice';
 import chatReducer from './chatSlice';
 
 // Store — одно общее хранилище данных на всё приложение.
-// Каждый slice отвечает за свою часть: state.auth, state.posts, state.notifications, state.chat
+// У каждого slice своя часть: state.auth, state.posts, state.notifications, state.chat
 export const store = configureStore({
   reducer: {
     auth: authReducer,
@@ -16,7 +16,7 @@ export const store = configureStore({
   },
 });
 
-// Любой ответ 401 от сервера = токен больше не действует → выходим из аккаунта
+// Сервер ответил 401 — токен больше не работает, выходим из аккаунта
 setUnauthorizedHandler(() => store.dispatch(logout()));
 
 // При запуске: если токен сохранён — узнаём, чей он (GET /users/me)

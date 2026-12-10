@@ -1,4 +1,4 @@
-// Те же ограничения, что и на сервере (uploadMiddleware): ошибка видна сразу, без загрузки файла
+// Те же ограничения, что на сервере (uploadMiddleware): ошибку видно сразу, без загрузки файла
 const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_SIZE = 5 * 1024 * 1024; // 5 МБ
 
